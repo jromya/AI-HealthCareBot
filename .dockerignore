@@ -1,0 +1,58 @@
+# Python bytecode
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+
+# Git
+.git/
+.gitignore
+
+# Virtual environment (never include in Docker)
+venv/
+.venv/
+env/
+
+# Environment secrets
+.env
+
+# IDE files
+.idea/
+.vscode/
+
+# SQLite dev database (we use MongoDB in production)
+*.sqlite3
+
+# Node (not used but safe to ignore)
+node_modules/
+
+# Training datasets (large, not needed at runtime)
+XRay_Dataset/
+Medical_Dataset/
+Other_Diseases/
+dermnet/
+
+# One-off dev scripts (not needed at runtime)
+train_*.py
+create_datasets.py
+augment_*.py
+generate_*.py
+parse_dataset.py
+extract_pdf*.py
+read_pdf.py
+standalone_*.py
+evaluate_model.py
+download_kaggle*.py
+inject_core_intents.py
+add_elephantiasis.py
+update_*.py
+fix_db_errors.py
+test_bot*.py
+test_mongo*.py
+test_qa_retrieval.py
+output.txt
+kaggle.json
+
+# Large PDF dataset (not needed at runtime)
+*.pdf
+extracted_dataset.txt

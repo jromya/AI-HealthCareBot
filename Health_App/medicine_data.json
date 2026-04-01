@@ -1,0 +1,107 @@
+{
+    "disease_medicine_map": {
+        "Acne": {
+            "medicines": ["Benzoyl Peroxide Cream", "Salicylic Acid Face Wash", "Clindamycin Gel"],
+            "precautions": ["Keep face clean", "Avoid oily food", "Drink plenty of water"],
+            "severity": "Low"
+        },
+        "Allergies": {
+            "medicines": ["Cetirizine (Zyrtec)", "Loratadine (Claritin)", "Fexofenadine"],
+            "precautions": ["Avoid allergens", "Keep environment clean", "Use air purifier"],
+            "severity": "Low"
+        },
+        "Anemia": {
+            "medicines": ["Iron Supplements (Ferrous Sulfate)", "Folic Acid", "Vitamin B12"],
+            "precautions": ["Eat iron-rich food", "Include Vitamin C in diet", "Avoid tea/coffee with meals"],
+            "severity": "Medium"
+        },
+        "Anxiety or Panic Disorder": {
+            "medicines": ["Consult psychiatrist for prescription", "Herbal: Chamomile Tea", "Ashwagandha supplements"],
+            "precautions": ["Practice deep breathing", "Regular exercise", "Limit caffeine intake", "Practice mindfulness meditation"],
+            "severity": "Medium"
+        },
+        "Arthritis": {
+            "medicines": ["Ibuprofen", "Diclofenac Gel", "Glucosamine Supplements"],
+            "precautions": ["Regular gentle exercise", "Maintain healthy weight", "Apply warm compress"],
+            "severity": "Medium"
+        },
+        "Asthma": {
+            "medicines": ["Salbutamol Inhaler", "Budesonide Inhaler", "Montelukast"],
+            "precautions": ["Avoid dust and smoke", "Keep inhaler handy", "Regular check-ups", "Avoid cold air exposure"],
+            "severity": "High"
+        },
+        "Bronchitis": {
+            "medicines": ["Ambroxol Syrup", "Dextromethorphan", "Paracetamol"],
+            "precautions": ["Stay hydrated", "Rest well", "Use humidifier", "Avoid smoking"],
+            "severity": "Medium"
+        },
+        "Common Cold": {
+            "medicines": ["Paracetamol", "Cetirizine", "Nasal Decongestant Spray"],
+            "precautions": ["Rest well", "Drink warm fluids", "Gargle with salt water"],
+            "severity": "Low"
+        },
+        "Conjunctivitis": {
+            "medicines": ["Antibiotic Eye Drops (Moxifloxacin)", "Lubricating Eye Drops"],
+            "precautions": ["Don't touch eyes", "Wash hands frequently", "Don't share towels"],
+            "severity": "Low"
+        },
+        "Dehydration": {
+            "medicines": ["ORS (Oral Rehydration Salts)", "Electrolyte Water", "Zinc Supplements"],
+            "precautions": ["Drink plenty of water", "Avoid alcohol and caffeine", "Eat water-rich fruits"],
+            "severity": "Medium"
+        },
+        "Depression": {
+            "medicines": ["Consult psychiatrist for SSRI prescription", "St. John's Wort (herbal)", "Omega-3 supplements"],
+            "precautions": ["Regular exercise", "Maintain social connections", "Practice mindfulness", "Seek professional help"],
+            "severity": "High"
+        },
+        "Diabetes": {
+            "medicines": ["Metformin (prescription required)", "Glimepiride (prescription required)", "Insulin (if prescribed)"],
+            "precautions": ["Monitor blood sugar regularly", "Follow diabetic diet", "Regular exercise", "Regular eye check-ups"],
+            "severity": "High"
+        },
+        "Diarrhoea": {
+            "medicines": ["ORS Packets", "Loperamide", "Probiotics (Lactobacillus)"],
+            "precautions": ["Stay hydrated", "Eat light food like khichdi", "Avoid dairy products temporarily"],
+            "severity": "Medium"
+        },
+        "Flu": {
+            "medicines": ["Paracetamol", "Ibuprofen", "Cough Syrup", "Vitamin C Tablets"],
+            "precautions": ["Complete bed rest", "Drink warm fluids", "Avoid cold exposure", "Wash hands frequently"],
+            "severity": "Medium"
+        },
+        "Food poisoning": {
+            "medicines": ["ORS", "Domperidone (anti-vomiting)", "Activated Charcoal"],
+            "precautions": ["Stay hydrated", "Eat bland food", "Avoid spicy food", "Rest well"],
+            "severity": "Medium"
+        },
+        "Chest Pain": {
+            "medicines": ["Aspirin (if heart-related, consult doctor immediately)", "Antacid (if acid reflux)"],
+            "precautions": ["SEEK IMMEDIATE MEDICAL ATTENTION", "Do not ignore chest pain", "Call emergency services"],
+            "severity": "Critical"
+        },
+        "Epilepsy": {
+            "medicines": ["Consult neurologist - prescription required", "Sodium Valproate", "Carbamazepine"],
+            "precautions": ["Take medication regularly", "Avoid sleep deprivation", "Avoid alcohol", "Wear medical ID"],
+            "severity": "High"
+        },
+        "Dental Abscess": {
+            "medicines": ["Amoxicillin (antibiotic)", "Ibuprofen (pain relief)", "Chlorhexidine Mouthwash"],
+            "precautions": ["Visit dentist immediately", "Rinse with warm salt water", "Avoid very hot/cold food"],
+            "severity": "Medium"
+        }
+    },
+    "emergency_contacts": {
+        "Ambulance": "108",
+        "Emergency": "112",
+        "Police": "100",
+        "Fire": "101",
+        "Women Helpline": "1091",
+        "Mental Health Helpline": "08046110007"
+    },
+    "default_advice": {
+        "medicines": ["Consult a doctor for proper diagnosis and prescription"],
+        "precautions": ["Rest well", "Stay hydrated", "Monitor symptoms", "Seek medical attention if symptoms worsen"],
+        "severity": "Unknown"
+    }
+}

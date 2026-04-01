@@ -1,0 +1,150 @@
+{% extends 'base.html'%}
+{% block content %}
+{% if messages %}
+    {% for message in messages %}
+        {% if message.tags %}<script>alert("{{ message }}")</script>{% endif %}
+    {% endfor %}
+{% endif %}
+{% load static %}
+
+<style>
+/* --- Gradient background blobs --- */
+.blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(150px);
+    opacity: 0.3;
+    animation: float 25s ease-in-out infinite;
+    z-index: 0;
+}
+.blob1 { width: 500px; height: 500px; background: linear-gradient(135deg, #3b82f6, #06b6d4); top: -10%; left: -10%; }
+.blob2 { width: 600px; height: 600px; background: linear-gradient(135deg, #00c6ff, #00ffc6); bottom: -10%; right: -10%; animation-delay: 8s; }
+
+@keyframes float {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-40px) scale(1.1); }
+}
+
+/* --- Glassmorphic containers --- */
+.container-glass {
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(20px);
+    border-radius: 20px;
+    padding: 20px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+    z-index: 1;
+    position: relative;
+}
+
+/* --- Map container --- */
+#dvMap {
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+}
+
+/* --- Buttons inside map info window --- */
+.gm-style .btn {
+    background: rgba(0,255,234,0.3);
+    color: #00ffea;
+    border: 1px solid #00ffea;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 8px;
+    text-decoration: none;
+    transition: 0.3s;
+}
+.gm-style .btn:hover {
+    background: #00ffea;
+    color: #000;
+}
+
+/* --- Page styling --- */
+body {
+    color: #00ffea;
+}
+h1 {
+    color: black; /* page heading color */
+    text-shadow: none;
+}
+
+/* --- Responsive --- */
+@media (max-width: 768px) {
+    #dvMap { height: 300px; }
+}
+</style>
+
+<!-- Animated blobs -->
+<div class="blob blob1"></div>
+<div class="blob blob2"></div>
+
+<!-- Page container -->
+<div class="container container-glass" style="padding:30px; margin-top:20px; position:relative; z-index:2;">
+
+    <h1 class="text-center">Locate Hospitals</h1>
+    <br>
+
+    <div class="row">
+        <div class="col-md-1"></div>
+        <div class="col-md-10 container-glass" style="padding:15px;">
+            <div id="dvMap" style="height: 500px; width: 100%;"></div>
+            {% for or in user %}
+                <input type="hidden" name="userlat" id="userlat" value="{{or.Lat}}">
+                <input type="hidden" name="userlng" id="userlng" value="{{or.Lng}}">
+            {% endfor %}
+        </div>
+        <div class="col-md-1"></div>
+    </div>
+</div>
+
+<!-- Google Maps JS -->
+<script type="text/javascript" src="https://maps.googleapis.com/maps/api/js?&key=AIzaSyDGglbl1JN2Hdz8568f_Fiug05_wsZPDYI"></script>
+<script type="text/javascript">
+var lat = document.getElementById("userlat").value;
+var lng = document.getElementById("userlng").value;
+var markers = '{{ StoreDataStr | safe }}';
+var obj = $.parseJSON(markers);
+
+window.onload = function () {
+    var mapOptions = {
+        center: new google.maps.LatLng(obj[0]["fields"].Lat, obj[0]["fields"].Lng),
+        zoom: 14,
+        mapTypeId: google.maps.MapTypeId.ROADMAP
+    };
+    var infoWindow = new google.maps.InfoWindow();
+    var map = new google.maps.Map(document.getElementById("dvMap"), mapOptions);
+
+    for (i = 0; i < obj.length; i++) {
+        var data = obj[i]["fields"];
+        var myLatlng = new google.maps.LatLng(data.Lat, data.Lng);
+        var marker = new google.maps.Marker({
+            position: myLatlng,
+            map: map,
+            title: data.hospitalname
+        });
+
+        (function (marker, data) {
+            google.maps.event.addListener(marker, "click", function (e) {
+                var contentString = '<div id="content" class="container-glass" style="padding:10px;">' +
+                    '<h3 style="color:black;">'+data.hospitalname+'</h3>' +
+                    '<p style="color:black;"><b>Address:</b> '+data.hospitalname+'</p>' +
+                    '<p style="color:black;"><b>Get Directions:</b> ' +
+                    '<a target="_self" class="btn" href="https://www.google.com/maps/dir/?api=1&origin='+lat+','+lng+'&destination='+data.Lat+','+data.Lng+'">Click Here</a>' +
+                    '</p></div>';
+                infoWindow.setContent(contentString);
+                infoWindow.open(map, marker);
+            });
+        })(marker, data);
+    }
+
+    var simg = 'http://maps.google.com/mapfiles/ms/icons/green-dot.png';
+    var marker_start = new google.maps.Marker({
+        position: new google.maps.LatLng(lat, lng),
+        title: 'Your Location',
+        icon: simg,
+        map: map,
+    });
+}
+</script>
+
+{% endblock %}

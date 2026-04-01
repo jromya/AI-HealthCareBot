@@ -1,0 +1,140 @@
+{% extends 'Base.html' %}
+{% block content %}
+{% if messages %}
+    {% for message in messages %}
+        {% if message.tags %}<script>alert("{{ message }}")</script>{% endif %}
+    {% endfor %}
+{% endif %}
+
+<style>
+.admin-container { max-width: 1000px; margin: 30px auto; position: relative; z-index: 1; }
+
+.admin-card {
+    background: rgba(255,255,255,0.15);
+    backdrop-filter: blur(25px);
+    border-radius: 20px;
+    padding: 35px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.12);
+    border: 1px solid rgba(255,255,255,0.3);
+    margin-bottom: 25px;
+}
+
+.admin-card h2 {
+    font-weight: 700;
+    background: linear-gradient(135deg, #3b82f6, #06b6d4);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.table-glass {
+    background: transparent;
+    border-collapse: separate;
+    border-spacing: 0 8px;
+    width: 100%;
+}
+
+.table-glass thead th {
+    background: linear-gradient(135deg, #3b82f6, #06b6d4);
+    color: white;
+    border: none;
+    padding: 12px 16px;
+    font-weight: 500;
+    font-size: 14px;
+}
+
+.table-glass thead th:first-child { border-radius: 10px 0 0 10px; }
+.table-glass thead th:last-child { border-radius: 0 10px 10px 0; }
+
+.table-glass tbody td {
+    background: rgba(255,255,255,0.15);
+    border: none;
+    padding: 12px 16px;
+    font-size: 14px;
+}
+
+.table-glass tbody tr td:first-child { border-radius: 10px 0 0 10px; }
+.table-glass tbody tr td:last-child { border-radius: 0 10px 10px 0; }
+</style>
+
+<div class="admin-container">
+    <!-- Appointments Management -->
+    <div class="admin-card">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2><i class="fas fa-calendar-check me-2"></i>Manage Appointments</h2>
+            <a href="/Add_Doctor/" class="btn btn-primary rounded-pill"><i class="fas fa-plus me-1"></i>Add Doctor</a>
+        </div>
+
+        {% if appointments %}
+        <div class="table-responsive">
+            <table class="table table-glass">
+                <thead>
+                    <tr><th>Patient</th><th>Doctor</th><th>Date</th><th>Time</th><th>Reason</th><th>Status</th><th>Action</th></tr>
+                </thead>
+                <tbody>
+                    {% for apt in appointments %}
+                    <tr>
+                        <td>{{ apt.User.Name }}</td>
+                        <td>Dr. {{ apt.Doctor.Name }}</td>
+                        <td>{{ apt.Date }}</td>
+                        <td>{{ apt.Time }}</td>
+                        <td>{{ apt.Reason|default:"—"|truncatechars:25 }}</td>
+                        <td><span class="badge bg-{% if apt.Status == 'Confirmed' %}success{% elif apt.Status == 'Completed' %}info{% elif apt.Status == 'Cancelled' %}danger{% else %}warning{% endif %}">{{ apt.Status }}</span></td>
+                        <td>
+                            <form method="POST" action="/Update_Appointment_Status/" style="display:inline;">
+                                {% csrf_token %}
+                                <input type="hidden" name="apt_id" value="{{ apt.id }}">
+                                <select name="status" class="form-select form-select-sm" style="width:auto; display:inline-block; border-radius:8px;" onchange="this.form.submit()">
+                                    <option value="Pending" {% if apt.Status == 'Pending' %}selected{% endif %}>Pending</option>
+                                    <option value="Confirmed" {% if apt.Status == 'Confirmed' %}selected{% endif %}>Confirmed</option>
+                                    <option value="Completed" {% if apt.Status == 'Completed' %}selected{% endif %}>Completed</option>
+                                    <option value="Cancelled" {% if apt.Status == 'Cancelled' %}selected{% endif %}>Cancelled</option>
+                                </select>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-muted text-center py-3">No appointments yet.</p>
+        {% endif %}
+    </div>
+
+    <!-- Doctors List -->
+    <div class="admin-card">
+        <h3 style="color:#1f3a5d;"><i class="fas fa-user-md me-2"></i>Registered Doctors</h3>
+        <div class="table-responsive">
+            <table class="table table-glass">
+                <thead>
+                    <tr><th>Name</th><th>Specialization</th><th>Hospital</th><th>Days</th><th>Fee</th><th>Action</th></tr>
+                </thead>
+                <tbody id="doctorsList">
+                    {% for doc in doctors %}
+                    <tr>
+                        <td>{{ doc.Name }}</td>
+                        <td>{{ doc.Specialization }}</td>
+                        <td>{{ doc.Hospital }}</td>
+                        <td>{{ doc.AvailableDays }}</td>
+                        <td>₹{{ doc.Fee }}</td>
+                        <td>
+                            <a href="/Delete_Doctor/{{ doc.id }}" class="btn btn-sm btn-danger rounded-pill" onclick="return confirm('Are you sure you want to remove this doctor?')"><i class="fas fa-trash-alt"></i></a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="6" class="text-center text-muted py-3">No doctors registered yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+// Load doctors via AJAX or display from server-side if available
+$(document).ready(function(){
+    // This is handled server-side through the template
+});
+</script>
+
+{% endblock %}

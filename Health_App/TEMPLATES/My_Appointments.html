@@ -1,0 +1,91 @@
+{% extends 'Base.html' %}
+{% block content %}
+{% if messages %}
+    {% for message in messages %}
+        {% if message.tags %}<script>alert("{{ message }}")</script>{% endif %}
+    {% endfor %}
+{% endif %}
+
+<style>
+.page-container { max-width: 900px; margin: 30px auto; position: relative; z-index: 1; }
+
+.page-card {
+    background: rgba(255,255,255,0.15);
+    backdrop-filter: blur(25px);
+    border-radius: 20px;
+    padding: 35px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.12);
+    border: 1px solid rgba(255,255,255,0.3);
+}
+
+.page-card h2 {
+    font-weight: 700;
+    background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.appointment-item {
+    background: rgba(255,255,255,0.2);
+    border-radius: 15px;
+    padding: 20px;
+    margin-bottom: 15px;
+    border: 1px solid rgba(255,255,255,0.3);
+    transition: all 0.3s;
+}
+
+.appointment-item:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+}
+
+.status-badge {
+    padding: 5px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.status-Pending { background: #fef3c7; color: #92400e; }
+.status-Confirmed { background: #d1fae5; color: #065f46; }
+.status-Completed { background: #dbeafe; color: #1e40af; }
+.status-Cancelled { background: #fee2e2; color: #991b1b; }
+</style>
+
+<div class="page-container">
+    <div class="page-card">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2><i class="fas fa-list me-2"></i>My Appointments</h2>
+            <a href="/Book_Appointment/" class="btn btn-primary rounded-pill"><i class="fas fa-plus me-1"></i>Book New</a>
+        </div>
+
+        {% if appointments %}
+            {% for apt in appointments %}
+            <div class="appointment-item">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <h5 style="color:#1f3a5d; margin-bottom:5px;">Dr. {{ apt.Doctor.Name }}</h5>
+                        <p class="text-muted mb-1" style="font-size:14px;"><i class="fas fa-hospital me-1"></i>{{ apt.Doctor.Specialization }} — {{ apt.Doctor.Hospital }}</p>
+                    </div>
+                    <span class="status-badge status-{{ apt.Status }}">{{ apt.Status }}</span>
+                </div>
+                <div class="d-flex gap-4 mt-2" style="font-size:14px; color:#6b7280;">
+                    <span><i class="fas fa-calendar me-1"></i>{{ apt.Date }}</span>
+                    <span><i class="fas fa-clock me-1"></i>{{ apt.Time }}</span>
+                </div>
+                {% if apt.Reason %}
+                <p class="mt-2 mb-0" style="font-size:13px; color:#6b7280;"><i class="fas fa-comment me-1"></i>{{ apt.Reason }}</p>
+                {% endif %}
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-calendar-check fa-3x mb-3" style="color:#9ca3af;"></i>
+                <p class="text-muted">You don't have any appointments yet.</p>
+                <a href="/Book_Appointment/" class="btn btn-primary rounded-pill"><i class="fas fa-plus me-1"></i>Book Your First Appointment</a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Healthcare - Smart Medical Assistance</title>
+  <meta name="description"
+    content="AI-powered healthcare assistant with symptom checking, disease prediction, doctor appointments, and medical history management.">
+
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap JS Bundle -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- AOS Animation Library -->
+  <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+  <!-- jQuery -->
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+
+  <!-- ⚡ Anti-FOUC: Apply saved theme BEFORE first paint (runs synchronously) -->
+  <script>
+    (function () {
+      var theme = localStorage.getItem('ai-healthcare-theme');
+      if (!theme) {
+        theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <style>
+    /* Suppress transitions during theme initialization to prevent FOUC */
+    .no-transition,
+    .no-transition *,
+    .no-transition *::before,
+    .no-transition *::after {
+      transition: none !important;
+    }
+
+    /* ============================================================
+       LIGHT MODE — Default CSS Variables
+    ============================================================ */
+    :root {
+      --color-white: #ffffff;
+      --color-bg: #f8fafc;
+      --color-surface: #ffffff;
+      --color-surface-2: #f1f5f9;
+      --color-primary: #0ea5e9;
+      --color-primary-dark: #0284c7;
+      --color-primary-light: #e0f2fe;
+      --color-accent: #22c55e;
+      --color-accent-light: #dcfce7;
+      --color-text-main: #0f172a;
+      --color-text-muted: #64748b;
+      --color-card-bg: #ffffff;
+      --color-border: #e2e8f0;
+      --color-input-bg: #f8fafc;
+      --color-input-border: #e2e8f0;
+      --color-scrollbar: #cbd5e1;
+      --color-navbar-bg: rgba(255, 255, 255, 0.85);
+      --color-navbar-scrolled-bg: rgba(255, 255, 255, 0.95);
+      --color-footer-bg: #ffffff;
+      --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+      --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+      --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+      --shadow-glow: 0 0 15px rgba(14, 165, 233, 0.4);
+      --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* === Dark Mode Variables === */
+    :root[data-theme="dark"] {
+      --color-white: #1e293b;
+      --color-bg: #0f172a;
+      --color-surface: #1a2236;
+      --color-surface-2: #1e2840;
+      --color-primary: #38bdf8;
+      --color-primary-dark: #0ea5e9;
+      --color-primary-light: rgba(56, 189, 248, 0.12);
+      --color-accent: #4ade80;
+      --color-accent-light: rgba(74, 222, 128, 0.12);
+      --color-text-main: #e2e8f0;
+      --color-text-muted: #94a3b8;
+      --color-card-bg: #1a2236;
+      --color-border: rgba(255, 255, 255, 0.08);
+      --color-input-bg: #0f172a;
+      --color-input-border: rgba(255, 255, 255, 0.1);
+      --color-scrollbar: #2d3a52;
+      --color-navbar-bg: rgba(15, 22, 35, 0.88);
+      --color-navbar-scrolled-bg: rgba(15, 22, 35, 0.98);
+      --color-footer-bg: #1a2236;
+      --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.4);
+      --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.5), 0 2px 4px -2px rgb(0 0 0 / 0.4);
+      --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.5), 0 4px 6px -4px rgb(0 0 0 / 0.4);
+      --shadow-glow: 0 0 20px rgba(56, 189, 248, 0.35);
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', sans-serif;
+      background-color: var(--color-bg);
+      color: var(--color-text-main);
+      overflow-x: hidden;
+      min-height: 100vh;
+      scroll-behavior: smooth;
+      transition: background-color var(--transition-smooth), color var(--transition-smooth);
+    }
+
+    /* === Scrollbar Styling === */
+    body::-webkit-scrollbar {
+      width: 10px;
+    }
+
+    body::-webkit-scrollbar-track {
+      background: var(--color-bg);
+    }
+
+    body::-webkit-scrollbar-thumb {
+      background-color: var(--color-primary);
+      border-radius: 10px;
+      border: 2px solid var(--color-bg);
+    }
+
+    body::-webkit-scrollbar-thumb:hover {
+      background-color: var(--color-primary-dark);
+    }
+
+    /* === Animated Background Depth Effect === */
+    .bg-shape {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(100px);
+      opacity: 0.15;
+      z-index: -1;
+      animation: float-depth 20s ease-in-out infinite alternate;
+      pointer-events: none;
+      transition: background var(--transition-smooth);
+    }
+
+    .bg-shape-1 {
+      width: 600px;
+      height: 600px;
+      background: var(--color-primary);
+      top: -10%;
+      left: -10%;
+    }
+
+    .bg-shape-2 {
+      width: 500px;
+      height: 500px;
+      background: var(--color-accent);
+      bottom: -10%;
+      right: -5%;
+      animation-delay: -5s;
+    }
+
+    @keyframes float-depth {
+      0% {
+        transform: translate(0, 0) scale(1) translateZ(0);
+      }
+
+      100% {
+        transform: translate(50px, 50px) scale(1.1) translateZ(-50px);
+      }
+    }
+
+    /* === Navbar Sliding Down Effect & Sticky Layout === */
+    nav.navbar {
+      background: var(--color-navbar-bg);
+      backdrop-filter: blur(12px);
+      box-shadow: var(--shadow-sm);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      animation: slideDown 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      transform: translateY(-100%);
+      padding: 15px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+      /* This might need adjustment for dark mode */
+      transition: var(--transition-smooth);
+    }
+
+    nav.navbar.scrolled {
+      box-shadow: var(--shadow-md);
+      padding: 10px 0;
+      background: var(--color-navbar-scrolled-bg);
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    @keyframes slideDown {
+      to {
+        transform: translateY(0);
+      }
+    }
+
+    .navbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+    }
+
+    .navbar-logo {
+      width: 44px;
+      height: 44px;
+      background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 20px;
+      box-shadow: var(--shadow-sm);
+      transition: var(--transition-smooth);
+    }
+
+    .navbar-brand:hover .navbar-logo {
+      transform: rotate(-10deg) scale(1.05);
+      box-shadow: var(--shadow-glow);
+    }
+
+    .navbar-brand h3 {
+      font-weight: 700;
+      font-size: 1.25rem;
+      margin: 0;
+      color: var(--color-text-main);
+      letter-spacing: -0.5px;
+      transition: color var(--transition-smooth);
+    }
+
+    .nav-link {
+      color: var(--color-text-muted) !important;
+      font-weight: 500;
+      font-size: 0.95rem;
+      padding: 8px 16px !important;
+      border-radius: 8px;
+      transition: var(--transition-smooth);
+      position: relative;
+    }
+
+    .nav-link:hover {
+      color: var(--color-primary) !important;
+    }
+
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: 2px;
+      left: 16px;
+      right: 16px;
+      height: 2px;
+      background-color: var(--color-primary);
+      transform: scaleX(0);
+      transform-origin: right;
+      transition: transform 0.3s ease;
+      border-radius: 2px;
+    }
+
+    .nav-link:hover::after {
+      transform: scaleX(1);
+      transform-origin: left;
+    }
+
+    /* === Buttons with Hover Sliding Glow === */
+    .btn-premium {
+      background: var(--color-primary);
+      color: white !important;
+      font-weight: 600;
+      border-radius: 12px;
+      padding: 10px 24px;
+      border: none;
+      transition: var(--transition-smooth);
+      position: relative;
+      overflow: hidden;
+      z-index: 1;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-premium::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+      transition: left 0.5s ease;
+      z-index: -1;
+    }
+
+    .btn-premium:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-glow);
+      background: var(--color-primary-dark);
+    }
+
+    .btn-premium:hover::before {
+      left: 100%;
+    }
+
+    .btn-premium-outline {
+      background: transparent;
+      color: var(--color-text-main) !important;
+      font-weight: 600;
+      border-radius: 12px;
+      padding: 10px 24px;
+      border: 1px solid var(--color-border);
+      transition: var(--transition-smooth);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-premium-outline:hover {
+      border-color: var(--color-primary);
+      color: var(--color-primary) !important;
+      background: var(--color-primary-light);
+      transform: translateY(-2px);
+    }
+
+    /* Dropdowns styling */
+    .dropdown-menu {
+      border: none;
+      border-radius: 16px;
+      box-shadow: var(--shadow-lg);
+      padding: 12px;
+      animation: slideUpFade 0.3s ease forwards;
+      background-color: var(--color-card-bg);
+      transition: background-color var(--transition-smooth), box-shadow var(--transition-smooth);
+    }
+
+    @keyframes slideUpFade {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .dropdown-item {
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-weight: 500;
+      color: var(--color-text-muted);
+      transition: var(--transition-smooth);
+    }
+
+    .dropdown-item:hover {
+      background-color: var(--color-primary-light);
+      color: var(--color-primary);
+      transform: translateX(4px);
+    }
+
+    .dropdown-divider {
+      border-top: 1px solid var(--color-border);
+    }
+
+    .user-badge {
+      background: var(--color-accent-light);
+      color: var(--color-accent);
+      padding: 6px 16px;
+      border-radius: 20px;
+      font-weight: 600;
+      font-size: 13px;
+      transition: background-color var(--transition-smooth), color var(--transition-smooth);
+    }
+
+    /* Theme Toggle — Premium pill switch */
+    .theme-toggle-btn {
+      background: var(--color-surface-2, var(--color-surface));
+      border: 1.5px solid var(--color-border);
+      border-radius: 50px;
+      padding: 6px 14px;
+      cursor: pointer;
+      transition: var(--transition-smooth);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--color-text-muted);
+      white-space: nowrap;
+      line-height: 1;
+    }
+
+    .theme-toggle-btn:hover {
+      background: var(--color-primary-light);
+      border-color: var(--color-primary);
+      color: var(--color-primary);
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .theme-toggle-btn .toggle-icon {
+      font-size: 0.95rem;
+      transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* Pill track */
+    .theme-toggle-track {
+      width: 38px;
+      height: 20px;
+      background: var(--color-border);
+      border-radius: 20px;
+      position: relative;
+      transition: background 0.3s ease;
+      flex-shrink: 0;
+    }
+
+    html[data-theme="dark"] .theme-toggle-track {
+      background: var(--color-primary);
+    }
+
+    .theme-toggle-thumb {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 14px;
+      height: 14px;
+      background: white;
+      border-radius: 50%;
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+    }
+
+    html[data-theme="dark"] .theme-toggle-thumb {
+      transform: translateX(18px);
+    }
+
+    /* === Page Content Wrapper === */
+    .page-content {
+      position: relative;
+      z-index: 1;
+      min-height: calc(100vh - 200px);
+    }
+
+    /* === Footer === */
+    .footer {
+      background: var(--color-footer-bg);
+      border-top: 1px solid var(--color-border);
+      padding: 60px 0 30px;
+      color: var(--color-text-muted);
+      margin-top: 80px;
+      position: relative;
+      z-index: 10;
+      transition: background-color var(--transition-smooth), border-color var(--transition-smooth), color var(--transition-smooth);
+    }
+
+    .footer-title {
+      color: var(--color-text-main);
+      font-weight: 700;
+      margin-bottom: 20px;
+      font-size: 1.1rem;
+      transition: color var(--transition-smooth);
+    }
+
+    .footer-link {
+      color: var(--color-text-muted);
+      text-decoration: none;
+      transition: var(--transition-smooth);
+      display: block;
+      margin-bottom: 10px;
+    }
+
+    .footer-link:hover {
+      color: var(--color-primary);
+      transform: translateX(4px);
+    }
+
+    .social-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--color-bg);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--color-text-muted);
+      margin-right: 10px;
+      transition: var(--transition-smooth);
+      text-decoration: none;
+    }
+
+    .social-icon:hover {
+      background: var(--color-primary);
+      color: white;
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* ============================================================
+       DARK MODE — Bootstrap & Global Utility Overrides
+    ============================================================ */
+    html[data-theme="dark"] .text-muted {
+      color: var(--color-text-muted) !important;
+    }
+
+    html[data-theme="dark"] .text-dark {
+      color: var(--color-text-main) !important;
+    }
+
+    html[data-theme="dark"] .fw-semibold.text-dark,
+    html[data-theme="dark"] .fw-bold {
+      color: var(--color-text-main) !important;
+    }
+
+    html[data-theme="dark"] .text-primary {
+      color: var(--color-primary) !important;
+    }
+
+    html[data-theme="dark"] .text-success {
+      color: var(--color-accent) !important;
+    }
+
+    html[data-theme="dark"] .border-top {
+      border-color: var(--color-border) !important;
+    }
+
+    html[data-theme="dark"] .border-bottom {
+      border-color: var(--color-border) !important;
+    }
+
+    html[data-theme="dark"] .border {
+      border-color: var(--color-border) !important;
+    }
+
+    html[data-theme="dark"] .badge.bg-success-subtle {
+      background-color: var(--color-accent-light) !important;
+      color: var(--color-accent) !important;
+    }
+
+    html[data-theme="dark"] .bg-primary-subtle {
+      background-color: var(--color-primary-light) !important;
+    }
+
+    html[data-theme="dark"] .bg-success-subtle {
+      background-color: var(--color-accent-light) !important;
+    }
+
+    html[data-theme="dark"] h1,
+    html[data-theme="dark"] h2,
+    html[data-theme="dark"] h3,
+    html[data-theme="dark"] h4,
+    html[data-theme="dark"] h5,
+    html[data-theme="dark"] h6 {
+      color: var(--color-text-main);
+    }
+
+    html[data-theme="dark"] p {
+      color: var(--color-text-muted);
+    }
+
+    html[data-theme="dark"] small {
+      color: var(--color-text-muted);
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Background Depth Elements -->
+  <div class="bg-shape bg-shape-1"></div>
+  <div class="bg-shape bg-shape-2"></div>
+
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg" id="mainNavbar">
+    <div class="container">
+      <!-- Logo -->
+      <a class="navbar-brand" href="/">
+        <div class="navbar-logo">
+          <i class="fas fa-heartbeat"></i>
+        </div>
+        <h3>AI HealthCare</h3>
+      </a>
+
+      <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse"
+        data-bs-target="#navbarContent" aria-controls="navbarContent" aria-expanded="false"
+        aria-label="Toggle navigation">
+        <i class="fas fa-bars text-dark fs-4"></i>
+      </button>
+
+      <div class="collapse navbar-collapse" id="navbarContent">
+        <!-- Main Centered Links -->
+        <ul class="navbar-nav mx-auto align-items-center">
+          <li class="nav-item"><a class="nav-link" href="/"><i class="fas fa-home me-1"></i> Home</a></li>
+          {% if request.session.type_id == 'User' %}
+          <li class="nav-item"><a class="nav-link" href="/Dashboard/"><i class="fas fa-columns me-1"></i> Dashboard</a>
+          </li>
+          {% endif %}
+          <li class="nav-item"><a class="nav-link" href="/Demo/"><i class="fas fa-robot me-1"></i> Chatbot</a></li>
+          <li class="nav-item"><a class="nav-link" href="/#features"><i class="fas fa-star me-1"></i> Features</a></li>
+          <li class="nav-item"><a class="nav-link" href="/#about"><i class="fas fa-info-circle me-1"></i> About</a></li>
+
+          {% if request.session.type_id == 'Admin' %}
+          <li class="nav-item dropdown ms-2">
+            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">AdminPanel</a>
+            <ul class="dropdown-menu">
+              <li><a class="dropdown-item" href="/View_Users/"><i class="fas fa-users me-2"></i>Users</a></li>
+              <li><a class="dropdown-item" href="/Manage_Question/"><i class="fas fa-comments me-2"></i>Q&A</a></li>
+              <li><a class="dropdown-item" href="/Manage_Appointments/"><i
+                    class="fas fa-calendar-check me-2"></i>Appointments</a></li>
+              <li><a class="dropdown-item" href="/Add_Doctor/"><i class="fas fa-user-md me-2"></i>Add Doctor</a></li>
+              <li><a class="dropdown-item" href="/Chat_Logs/"><i class="fas fa-history me-2"></i>Chat Logs</a></li>
+              <li><a class="dropdown-item" href="/train_model/"><i class="fas fa-brain me-2"></i>Train Model</a></li>
+            </ul>
+          </li>
+          {% elif request.session.type_id == 'User' %}
+          <li class="nav-item dropdown ms-2">
+            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">Services</a>
+            <ul class="dropdown-menu">
+              <li><a class="dropdown-item" href="/Symptom_Checker/"><i class="fas fa-stethoscope me-2"></i>Symptom
+                  Checker</a></li>
+              <li><a class="dropdown-item" href="/Image_Recognition/"><i class="fas fa-microscope me-2"></i>Image
+                  Recognition</a></li>
+              <li><a class="dropdown-item" href="/XRay_Recognition/"><i class="fas fa-x-ray me-2"></i>X-Ray
+                  Analysis</a></li>
+              <li><a class="dropdown-item" href="/Bone_Fracture_XRay/"><i class="fas fa-bone me-2"></i>Bone Fracture
+                  Detection</a></li>
+              <li><a class="dropdown-item" href="/Emergency/"><i class="fas fa-ambulance me-2"></i>Emergency</a></li>
+              <li><a class="dropdown-item" href="/Medicine_Recommendation/"><i class="fas fa-pills me-2"></i>Medicine
+                  Info</a></li>
+              <li><a class="dropdown-item" href="/Book_Appointment/"><i class="fas fa-calendar-plus me-2"></i>Book
+                  Appt.</a></li>
+              <li><a class="dropdown-item" href="/Medical_History/"><i class="fas fa-file-medical me-2"></i>Records</a>
+              </li>
+            </ul>
+          </li>
+          {% endif %}
+        </ul>
+
+        <!-- Right Side Auth & Controls -->
+        <ul class="navbar-nav align-items-center gap-3">
+          {% if request.session.login == 'Yes' %}
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle user-badge d-flex align-items-center m-0" href="#" role="button"
+              data-bs-toggle="dropdown">
+              <i class="fas fa-user-circle me-2"></i>{{request.session.UserType}}
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end mt-2">
+              {% if request.session.type_id == 'User' %}
+              <li><a class="dropdown-item" href="/Profile/"><i class="fas fa-user me-2"></i>My Profile</a></li>
+              <li><a class="dropdown-item" href="/My_Appointments/"><i class="fas fa-list me-2"></i>My Appointments</a>
+              </li>
+              {% endif %}
+              <li><a class="dropdown-item" href="/Change_Password/"><i class="fas fa-key me-2"></i>Settings</a></li>
+              <li>
+                <hr class="dropdown-divider">
+              </li>
+              <li><a class="dropdown-item text-danger" href="{% url 'Logout' %}"><i
+                    class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
+            </ul>
+          </li>
+          {% else %}
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">Login</a>
+            <ul class="dropdown-menu dropdown-menu-end mt-2">
+              <li><a class="dropdown-item" href="/User_Login/"><i class="fas fa-user me-2"></i>User Login</a></li>
+              <li><a class="dropdown-item" href="/Admin_Login/"><i class="fas fa-user-shield me-2"></i>Admin Login</a>
+              </li>
+            </ul>
+          </li>
+          {% endif %}
+
+          <li class="nav-item">
+            <a href="/Demo/" class="btn-premium"><i class="fas fa-comment-medical"></i> Start Chat</a>
+          </li>
+
+          <!-- Dark Mode Toggle — Rightmost -->
+          <li class="nav-item d-flex align-items-center">
+            <button id="theme-toggle" class="theme-toggle-btn" title="Toggle dark mode" aria-label="Toggle dark mode">
+              <i class="fas fa-moon toggle-icon" id="theme-icon"></i>
+              <div class="theme-toggle-track">
+                <div class="theme-toggle-thumb"></div>
+              </div>
+              <span id="theme-label" style="font-size:0.8rem;">Dark</span>
+            </button>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <div class="page-content">
+    {% block content %}
+    {% endblock %}
+  </div>
+
+  <!-- Modern Footer -->
+  <footer class="footer" id="contact">
+    <div class="container">
+      <div class="row gy-4">
+        <div class="col-lg-4 col-md-6">
+          <div class="navbar-brand mb-3">
+            <div class="navbar-logo" style="width: 40px; height: 40px; font-size: 18px;">
+              <i class="fas fa-heartbeat"></i>
+            </div>
+            <h3 style="font-size: 1.1rem;">AI HealthCare</h3>
+          </div>
+          <p style="font-size: 0.95rem;">Empowering healthcare with artificial intelligence. Providing fast medical
+            suggestions, symptom checking, and intelligent chat assistance.</p>
+          <div class="mt-4">
+            <a href="#" class="social-icon"><i class="fab fa-twitter"></i></a>
+            <a href="#" class="social-icon"><i class="fab fa-linkedin-in"></i></a>
+            <a href="#" class="social-icon"><i class="fab fa-github"></i></a>
+          </div>
+        </div>
+
+        <div class="col-lg-2 col-md-6 offset-lg-1">
+          <h4 class="footer-title">Quick Links</h4>
+          <a href="/" class="footer-link">Home</a>
+          <a href="/Demo/" class="footer-link">AI Chatbot</a>
+          <a href="/#features" class="footer-link">Features</a>
+          <a href="/#about" class="footer-link">About Us</a>
+        </div>
+
+        <div class="col-lg-2 col-md-6">
+          <h4 class="footer-title">Services</h4>
+          <a href="/Symptom_Checker/" class="footer-link">Symptom Checker</a>
+          <a href="/Book_Appointment/" class="footer-link">Book Appointment</a>
+          <a href="/Emergency/" class="footer-link">Emergency Support</a>
+          <a href="/Medicine_Recommendation/" class="footer-link">Medicine Info</a>
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+          <h4 class="footer-title">Contact</h4>
+          <p class="mb-2"><i class="fas fa-map-marker-alt me-2 text-primary"></i> University Campus, COMP Dept.</p>
+          <p class="mb-2"><i class="fas fa-envelope me-2 text-primary"></i> contact@aihealthcare.com</p>
+          <p class="mb-2"><i class="fas fa-phone-alt me-2 text-primary"></i> +91 9275465055</p>
+        </div>
+      </div>
+
+      <div class="row mt-5 pt-4 border-top">
+        <div class="col-md-6">
+          <p class="mb-0 fs-6 text-muted">AI Healthcare Chatbot</p>
+        </div>
+        <div class="col-md-6 text-md-end text-muted fs-6">
+          <p class="mb-0">© 2026 All Rights Reserved.</p>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- AOS Animation Script Setup Globally -->
+  <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+  <script>
+    // Initialize AOS
+    AOS.init({
+      once: true,
+      duration: 800,
+      easing: 'ease-out-cubic',
+      offset: 50,
+    });
+
+    // Sticky Navbar shadow on scroll
+    window.addEventListener('scroll', function () {
+      if (window.scrollY > 10) {
+        document.getElementById('mainNavbar').classList.add('scrolled');
+      } else {
+        document.getElementById('mainNavbar').classList.remove('scrolled');
+      }
+    });
+
+    // Dark Mode Toggle — Professional Implementation
+    (function () {
+      const STORAGE_KEY = 'ai-healthcare-theme';
+
+      function getPreferredTheme() {
+        const stored = localStorage.getItem(STORAGE_KEY);
+        if (stored) return stored;
+        return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+
+      function applyTheme(theme, animate) {
+        const html = document.documentElement;
+        const icon = document.getElementById('theme-icon');
+        const label = document.getElementById('theme-label');
+
+        // Briefly disable transitions on initial load to prevent FOUC
+        if (!animate) {
+          html.classList.add('no-transition');
+          setTimeout(() => html.classList.remove('no-transition'), 100);
+        }
+
+        if (theme === 'dark') {
+          html.setAttribute('data-theme', 'dark');
+          if (icon) { icon.classList.remove('fa-moon'); icon.classList.add('fa-sun'); }
+          if (label) label.textContent = 'Light';
+        } else {
+          html.setAttribute('data-theme', 'light');
+          if (icon) { icon.classList.remove('fa-sun'); icon.classList.add('fa-moon'); }
+          if (label) label.textContent = 'Dark';
+        }
+        localStorage.setItem(STORAGE_KEY, theme);
+      }
+
+      // Apply theme immediately on load (prevents flash)
+      applyTheme(getPreferredTheme(), false);
+
+      // Wire up toggle button after DOM loads
+      document.addEventListener('DOMContentLoaded', function () {
+        const btn = document.getElementById('theme-toggle');
+        if (btn) {
+          btn.addEventListener('click', function () {
+            const current = document.documentElement.getAttribute('data-theme') || 'light';
+            applyTheme(current === 'dark' ? 'light' : 'dark', true);
+          });
+        }
+
+        // Listen for OS-level changes (if user has not overridden)
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function (e) {
+          if (!localStorage.getItem(STORAGE_KEY)) {
+            applyTheme(e.matches ? 'dark' : 'light', true);
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+
+</html>

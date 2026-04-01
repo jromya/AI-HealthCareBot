@@ -1,0 +1,129 @@
+{% extends 'Base.html' %}
+{% block content %}
+{% if messages %}
+    {% for message in messages %}
+        {% if message.tags %}<script>alert("{{ message }}")</script>{% endif %}
+    {% endfor %}
+{% endif %}
+
+<style>
+.booking-container { max-width: 700px; margin: 30px auto; position: relative; z-index: 1; }
+
+.booking-card {
+    background: rgba(255,255,255,0.15);
+    backdrop-filter: blur(25px);
+    border-radius: 20px;
+    padding: 35px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.12);
+    border: 1px solid rgba(255,255,255,0.3);
+}
+
+.booking-card h2 {
+    font-weight: 700;
+    background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.form-control, .form-select {
+    border-radius: 12px;
+    padding: 12px 16px;
+    border: 2px solid rgba(139,92,246,0.2);
+    background: rgba(255,255,255,0.3);
+    transition: all 0.3s;
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: #8b5cf6;
+    box-shadow: 0 0 15px rgba(139,92,246,0.15);
+}
+
+.form-label {
+    font-weight: 500;
+    color: #1f3a5d;
+    margin-bottom: 6px;
+}
+
+.btn-book {
+    background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+    border: none;
+    color: white;
+    padding: 14px 40px;
+    border-radius: 15px;
+    font-size: 16px;
+    font-weight: 600;
+    width: 100%;
+    transition: all 0.3s;
+}
+
+.btn-book:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(139,92,246,0.4);
+    color: white;
+}
+
+.doctor-option {
+    padding: 12px;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.15);
+    margin-bottom: 10px;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: all 0.3s;
+}
+
+.doctor-option:hover, .doctor-option.selected {
+    border-color: #8b5cf6;
+    background: rgba(139,92,246,0.1);
+}
+</style>
+
+<div class="booking-container">
+    <div class="booking-card">
+        <h2><i class="fas fa-calendar-plus me-2"></i>Book Appointment</h2>
+        <p class="text-muted mb-4">Schedule a visit with our specialist doctors</p>
+
+        {% if doctors %}
+        <form method="POST" action="/Book_Appointment/">
+            {% csrf_token %}
+            
+            <div class="mb-3">
+                <label class="form-label"><i class="fas fa-user-md me-1"></i>Select Doctor</label>
+                <select name="doctor_id" class="form-select" required>
+                    <option value="">-- Choose a Doctor --</option>
+                    {% for doc in doctors %}
+                    <option value="{{ doc.id }}">Dr. {{ doc.Name }} — {{ doc.Specialization }} ({{ doc.Hospital }}) — ₹{{ doc.Fee }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label"><i class="fas fa-calendar me-1"></i>Appointment Date</label>
+                    <input type="date" name="date" class="form-control" required>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label"><i class="fas fa-clock me-1"></i>Preferred Time</label>
+                    <input type="time" name="time" class="form-control" required>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label"><i class="fas fa-notes-medical me-1"></i>Reason for Visit</label>
+                <textarea name="reason" class="form-control" rows="3" placeholder="Describe your reason for the appointment..."></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-book">
+                <i class="fas fa-check-circle me-2"></i>Confirm Booking
+            </button>
+        </form>
+        {% else %}
+        <div class="text-center py-4">
+            <i class="fas fa-user-md fa-3x text-muted mb-3"></i>
+            <p class="text-muted">No doctors available yet. Please contact admin.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}

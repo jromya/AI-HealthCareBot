@@ -1,0 +1,850 @@
+{% extends 'Base.html'%}
+{% block content %}
+{% if messages %}
+    {% for message in messages %}
+        {% if message.tags %}<script>alert("{{ message }}")</script>{% endif %}
+    {% endfor %}
+{% endif %}
+{% load static %}
+
+<!-- Particles & Tilt -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/vanilla-tilt/1.8.0/vanilla-tilt.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+
+<style>
+/* ── Particle Canvas ───────────────────────────────────────── */
+#particles-js {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    opacity: 0.45;
+    pointer-events: none;
+}
+
+/* ── Hero ──────────────────────────────────────────────────── */
+.hero-wrapper {
+    min-height: 92vh;
+    display: flex;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+    padding: 80px 0;
+}
+
+/* Glowing blob behind hero */
+.hero-blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(90px);
+    z-index: 0;
+    pointer-events: none;
+    animation: blobFloat 12s ease-in-out infinite alternate;
+}
+.hero-blob-1 { width: 520px; height: 520px; background: radial-gradient(circle, rgba(14,165,233,0.35), transparent 70%); top: -80px; right: -80px; }
+.hero-blob-2 { width: 380px; height: 380px; background: radial-gradient(circle, rgba(34,197,94,0.25), transparent 70%); bottom: -60px; left: -60px; animation-delay: -4s; }
+@keyframes blobFloat {
+    0%   { transform: scale(1) translate(0, 0); }
+    100% { transform: scale(1.15) translate(30px, -30px); }
+}
+
+.hero-content { z-index: 2; position: relative; }
+
+/* Gradient text */
+.gradient-text {
+    background: linear-gradient(135deg, var(--color-text-main) 0%, var(--color-primary) 60%, var(--color-accent) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.hero-heading {
+    font-size: clamp(2.2rem, 5vw, 3.8rem);
+    font-weight: 900;
+    line-height: 1.12;
+    margin-bottom: 28px;
+    letter-spacing: -1.5px;
+}
+
+.hero-subheading {
+    font-size: 1.12rem;
+    color: var(--color-text-muted);
+    margin-bottom: 44px;
+    max-width: 88%;
+    line-height: 1.7;
+}
+
+/* Typed cursor */
+#typed-text::after {
+    content: '|';
+    animation: blink 0.75s step-end infinite;
+    color: var(--color-primary);
+}
+@keyframes blink { 50% { opacity: 0; } }
+
+/* Hero CTA Buttons */
+.hero-btn-group { display: flex; flex-wrap: wrap; gap: 16px; }
+
+.btn-glow {
+    background: linear-gradient(135deg, #0ea5e9, #0284c7);
+    color: #fff !important;
+    border: none;
+    border-radius: 14px;
+    padding: 14px 32px;
+    font-weight: 700;
+    font-size: 1rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 4px 20px rgba(14, 165, 233, 0.45);
+    position: relative;
+    overflow: hidden;
+}
+.btn-glow::after {
+    content: '';
+    position: absolute;
+    top: -50%; left: -60%;
+    width: 50%; height: 200%;
+    background: rgba(255,255,255,0.15);
+    transform: skewX(-20deg);
+    transition: left 0.5s ease;
+}
+.btn-glow:hover { transform: translateY(-3px); box-shadow: 0 8px 32px rgba(14,165,233,0.6); }
+.btn-glow:hover::after { left: 120%; }
+
+.btn-outline-glass {
+    background: rgba(255,255,255,0.07);
+    backdrop-filter: blur(10px);
+    color: var(--color-text-main) !important;
+    border: 1.5px solid var(--color-border);
+    border-radius: 14px;
+    padding: 14px 32px;
+    font-weight: 700;
+    font-size: 1rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    transition: all 0.3s ease;
+}
+.btn-outline-glass:hover {
+    border-color: var(--color-primary);
+    color: var(--color-primary) !important;
+    background: var(--color-primary-light);
+    transform: translateY(-3px);
+}
+
+/* Hero stats strip */
+.hero-stats { display: flex; gap: 40px; margin-top: 50px; padding-top: 40px; border-top: 1px solid var(--color-border); }
+.hero-stat-val { font-size: 2rem; font-weight: 900; background: linear-gradient(135deg, var(--color-primary), var(--color-accent)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.hero-stat-label { font-size: 0.82rem; color: var(--color-text-muted); font-weight: 500; margin-top: 2px; }
+
+/* Floating hero orb */
+.hero-orb-wrap {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.hero-orb {
+    width: 380px;
+    height: 380px;
+    border-radius: 50%;
+    background: conic-gradient(from 0deg, rgba(14,165,233,0.2), rgba(34,197,94,0.2), rgba(14,165,233,0.2));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    animation: orbSpin 20s linear infinite;
+    box-shadow: 0 0 80px rgba(14,165,233,0.2), 0 0 160px rgba(34,197,94,0.1);
+}
+@keyframes orbSpin { to { transform: rotate(360deg); } }
+
+.hero-orb-inner {
+    width: 320px;
+    height: 320px;
+    border-radius: 50%;
+    background: var(--color-surface);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 8px;
+    animation: orbSpin 20s linear infinite reverse;
+    box-shadow: var(--shadow-lg);
+    border: 1px solid var(--color-border);
+    transition: background var(--transition-smooth);
+}
+.hero-orb-inner i.main-icon { font-size: 5.5rem; color: var(--color-primary); }
+
+/* Orbiting pills */
+.orbit-item {
+    position: absolute;
+    background: var(--color-surface);
+    border: 1.5px solid var(--color-border);
+    border-radius: 40px;
+    padding: 8px 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--color-text-main);
+    white-space: nowrap;
+    box-shadow: var(--shadow-md);
+    animation: orbSpin 20s linear infinite reverse;
+    transition: background var(--transition-smooth), border-color var(--transition-smooth), color var(--transition-smooth);
+    z-index: 10;
+}
+.orbit-item.top    { top: -20px; left: 50%; transform: translateX(-50%); }
+.orbit-item.bottom { bottom: -20px; left: 50%; transform: translateX(-50%); }
+.orbit-item.left   { left: -30px; top: 50%; transform: translateY(-50%); }
+.orbit-item.right  { right: -30px; top: 50%; transform: translateY(-50%); }
+
+/* Pulse rings */
+.pulse-ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 2px solid rgba(14,165,233,0.25);
+    animation: pulseRing 3s ease-out infinite;
+}
+.pulse-ring:nth-child(2) { animation-delay: 1s; }
+.pulse-ring:nth-child(3) { animation-delay: 2s; }
+@keyframes pulseRing {
+    0%   { transform: scale(0.85); opacity: 0.7; }
+    100% { transform: scale(1.4); opacity: 0; }
+}
+
+/* ── Marquee Trust Band ─────────────────────────────────────── */
+.trust-band {
+    overflow: hidden;
+    background: var(--color-surface);
+    border-top: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--color-border);
+    padding: 18px 0;
+    position: relative;
+    z-index: 5;
+    transition: background var(--transition-smooth), border-color var(--transition-smooth);
+}
+.trust-track {
+    display: flex;
+    gap: 60px;
+    animation: marquee 22s linear infinite;
+    white-space: nowrap;
+}
+@keyframes marquee { to { transform: translateX(-50%); } }
+.trust-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--color-text-muted);
+}
+.trust-item i { color: var(--color-primary); font-size: 1rem; }
+
+/* ── Features ───────────────────────────────────────────────── */
+.features-section {
+    padding: 110px 0;
+    background: var(--color-surface);
+    position: relative;
+    z-index: 5;
+    transition: background var(--transition-smooth);
+}
+
+.section-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--color-primary-light);
+    color: var(--color-primary);
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    padding: 6px 18px;
+    border-radius: 20px;
+    margin-bottom: 20px;
+}
+.section-title {
+    font-size: clamp(1.9rem, 4vw, 2.8rem);
+    font-weight: 900;
+    color: var(--color-text-main);
+    letter-spacing: -0.8px;
+    margin-bottom: 16px;
+}
+.section-subtitle {
+    font-size: 1.08rem;
+    color: var(--color-text-muted);
+    max-width: 580px;
+    margin: 0 auto 70px;
+    line-height: 1.7;
+}
+
+.features-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 28px;
+}
+@media (max-width: 991px) { .features-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 600px)  { .features-grid { grid-template-columns: 1fr; } }
+
+.feature-card {
+    background: var(--color-card-bg);
+    border: 1px solid var(--color-border);
+    border-radius: 24px;
+    padding: 38px 30px;
+    box-shadow: var(--shadow-md);
+    transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+    text-decoration: none;
+    color: inherit;
+    display: block;
+}
+.feature-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(14,165,233,0.06), transparent 60%);
+    opacity: 0;
+    transition: opacity 0.35s ease;
+    border-radius: 24px;
+}
+.feature-card:hover { transform: translateY(-12px); box-shadow: 0 28px 56px -10px rgba(14,165,233,0.2); border-color: rgba(14,165,233,0.3); }
+.feature-card:hover::before { opacity: 1; }
+.feature-card:hover .feat-icon { background: var(--color-primary); color: white; transform: scale(1.12) rotate(-6deg); }
+.feature-card:hover .feat-arrow { transform: translateX(6px); opacity: 1; }
+
+.feat-icon {
+    width: 64px; height: 64px;
+    background: var(--color-primary-light);
+    color: var(--color-primary);
+    border-radius: 18px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px;
+    margin-bottom: 24px;
+    transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.feat-badge {
+    position: absolute; top: 18px; right: 18px;
+    background: linear-gradient(135deg, #0ea5e9, #22c55e);
+    color: white; font-size: 0.68rem; font-weight: 800;
+    padding: 3px 10px; border-radius: 20px;
+    letter-spacing: 0.5px; text-transform: uppercase;
+    animation: badgePulse 2.5s ease-in-out infinite;
+}
+@keyframes badgePulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(14,165,233,0.5); }
+    50%       { box-shadow: 0 0 0 8px rgba(14,165,233,0); }
+}
+.feat-title { font-size: 1.2rem; font-weight: 800; color: var(--color-text-main); margin-bottom: 10px; }
+.feat-desc  { font-size: 0.92rem; color: var(--color-text-muted); line-height: 1.65; }
+.feat-tags  { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.feat-tag   { font-size: 0.72rem; font-weight: 700; padding: 3px 10px; border-radius: 20px; background: var(--color-primary-light); color: var(--color-primary); }
+.feat-tag.green { background: var(--color-accent-light); color: var(--color-accent); }
+.feat-arrow { color: var(--color-primary); font-size: 0.88rem; font-weight: 700; margin-top: 18px; display: inline-flex; align-items: center; gap: 6px; opacity: 0.7; transition: all 0.25s ease; }
+
+/* ── Live Stats ─────────────────────────────────────────────── */
+.stats-section {
+    padding: 90px 0;
+    background: linear-gradient(135deg, #0f172a 0%, #0c2240 50%, #0f172a 100%);
+    position: relative;
+    overflow: hidden;
+    z-index: 5;
+}
+.stats-section::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.02'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/svg%3E");
+    pointer-events: none;
+}
+.stat-box {
+    text-align: center;
+    padding: 40px 24px;
+    border-radius: 24px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    backdrop-filter: blur(8px);
+    transition: all 0.3s ease;
+}
+.stat-box:hover { background: rgba(14,165,233,0.1); border-color: rgba(14,165,233,0.3); transform: translateY(-6px); }
+.stat-num {
+    font-size: clamp(2.4rem, 5vw, 3.5rem);
+    font-weight: 900;
+    background: linear-gradient(135deg, #38bdf8, #34d399);
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+    line-height: 1;
+    margin-bottom: 10px;
+}
+.stat-desc { font-size: 0.9rem; color: rgba(255,255,255,0.55); font-weight: 500; }
+.stat-icon-lg { font-size: 2rem; margin-bottom: 16px; }
+
+/* ── About ───────────────────────────────────────────────────── */
+.about-section {
+    padding: 110px 0;
+    background: linear-gradient(180deg, var(--color-surface), var(--color-bg));
+    position: relative;
+    z-index: 5;
+    transition: background var(--transition-smooth);
+}
+.about-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 8px 20px;
+    background: var(--color-accent-light);
+    color: var(--color-accent);
+    font-weight: 700; border-radius: 30px;
+    font-size: 0.82rem; margin-bottom: 24px;
+    text-transform: uppercase; letter-spacing: 1px;
+}
+.check-list li {
+    display: flex; align-items: flex-start; gap: 12px;
+    margin-bottom: 16px; font-size: 0.98rem;
+    color: var(--color-text-muted);
+}
+.check-list li i { color: var(--color-accent); margin-top: 4px; flex-shrink: 0; }
+
+/* System status card */
+.status-card {
+    background: var(--color-surface);
+    border-radius: 28px;
+    padding: 36px;
+    box-shadow: var(--shadow-lg);
+    border: 1px solid var(--color-border);
+    transition: background var(--transition-smooth), border-color var(--transition-smooth);
+}
+.status-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--color-border);
+    font-size: 0.9rem;
+}
+.status-item:last-child { border-bottom: none; }
+.status-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--color-accent); box-shadow: 0 0 8px var(--color-accent); animation: statusPulse 2s ease infinite; }
+.status-dot.yellow { background: #f59e0b; box-shadow: 0 0 8px #f59e0b; }
+@keyframes statusPulse { 0%,100%{opacity:1;} 50%{opacity:0.4;} }
+
+/* ── CTA Banner ─────────────────────────────────────────────── */
+.cta-section {
+    padding: 90px 0;
+    background: var(--color-bg);
+    position: relative;
+    z-index: 5;
+    transition: background var(--transition-smooth);
+}
+.cta-card {
+    background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 40%, #22c55e 100%);
+    border-radius: 32px;
+    padding: 70px 60px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 30px 80px rgba(14,165,233,0.35);
+}
+.cta-card::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/svg%3E");
+}
+.cta-card h2 { color: white; font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: 900; margin-bottom: 16px; z-index: 1; position: relative; }
+.cta-card p  { color: rgba(255,255,255,0.85); font-size: 1.1rem; margin-bottom: 36px; z-index: 1; position: relative; }
+.btn-white {
+    background: white; color: #0ea5e9 !important;
+    border-radius: 14px; padding: 15px 36px;
+    font-weight: 800; font-size: 1rem;
+    text-decoration: none; display: inline-flex; align-items: center; gap: 10px;
+    transition: all 0.3s ease;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+    z-index: 1; position: relative;
+}
+.btn-white:hover { transform: translateY(-3px) scale(1.03); box-shadow: 0 16px 40px rgba(0,0,0,0.2); }
+
+@media (max-width: 991px) {
+    .hero-wrapper { text-align: center; padding: 50px 0; }
+    .hero-stats { justify-content: center; }
+    .hero-subheading { margin: 0 auto 36px; }
+    .hero-btn-group { justify-content: center; }
+    .hero-orb-wrap { margin-top: 50px; }
+    .hero-orb { width: 280px; height: 280px; }
+    .hero-orb-inner { width: 230px; height: 230px; }
+    .hero-orb-inner i.main-icon { font-size: 4rem; }
+    .cta-card { padding: 50px 24px; }
+}
+</style>
+
+<!-- ═══════════════════════════════════════════════════
+     HERO SECTION
+═══════════════════════════════════════════════════ -->
+<div class="hero-wrapper">
+    <div id="particles-js"></div>
+    <div class="hero-blob hero-blob-1"></div>
+    <div class="hero-blob hero-blob-2"></div>
+
+    <div class="container">
+        <div class="row align-items-center gy-5">
+            <!-- Left: Content -->
+            <div class="col-lg-6 hero-content" data-aos="fade-right" data-aos-duration="900">
+                <div class="section-eyebrow mb-3">
+                    <i class="fas fa-circle-bolt" style="color:var(--color-accent)"></i>
+                    AI-Powered Healthcare
+                </div>
+                <h1 class="hero-heading">
+                    <span class="gradient-text">Smart Medical</span><br>
+                    Assistance,<br>
+                    <span id="typed-text" style="color:var(--color-primary);font-style:italic;"></span>
+                </h1>
+                <p class="hero-subheading">
+                    Get instant AI-driven symptom analysis, multi-domain medical imaging, real-time disease predictions, and clinical health reports — all in one intelligent platform.
+                </p>
+                <div class="hero-btn-group">
+                    <a href="/Demo/" class="btn-glow">
+                        <i class="fas fa-comment-medical"></i> Start AI Chat
+                    </a>
+                    <a href="#features" class="btn-outline-glass">
+                        <i class="fas fa-sparkles"></i> Explore Features
+                    </a>
+                </div>
+                <div class="hero-stats">
+                    <div>
+                        <div class="hero-stat-val" data-target="{{ user_details_count }}">0</div>
+                        <div class="hero-stat-label">Registered Users</div>
+                    </div>
+                    <div>
+                        <div class="hero-stat-val" data-target="{{ question_answer_count }}">0</div>
+                        <div class="hero-stat-label">Medical Q&amp;A</div>
+                    </div>
+                    <div>
+                        <div class="hero-stat-val" data-target="15">0</div>
+                        <div class="hero-stat-label">Detectable Conditions</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Orb -->
+            <div class="col-lg-6 hero-orb-wrap" data-aos="fade-left" data-aos-duration="1100" data-aos-delay="150">
+                <div class="hero-orb" id="heroOrb">
+                    <!-- Pulse rings (counter-rotated so they don't spin) -->
+                    <div class="pulse-ring" style="width:340px;height:340px; animation-duration:3s;"></div>
+                    <div class="pulse-ring" style="width:340px;height:340px; animation-duration:3s;"></div>
+                    <div class="pulse-ring" style="width:340px;height:340px; animation-duration:3s;"></div>
+
+                    <!-- Inner orb -->
+                    <div class="hero-orb-inner">
+                        <i class="fas fa-heartbeat main-icon"></i>
+                        <span style="font-size:0.78rem;font-weight:700;color:var(--color-primary);letter-spacing:1px;">ANALYSING…</span>
+                    </div>
+
+                    <!-- Orbit pills -->
+                    <div class="orbit-item top"><i class="fas fa-brain" style="color:#8b5cf6;"></i> Brain MRI</div>
+                    <div class="orbit-item bottom"><i class="fas fa-x-ray" style="color:#0ea5e9;"></i> X-Ray AI</div>
+                    <div class="orbit-item left"><i class="fas fa-virus" style="color:#ef4444;"></i> COVID-19</div>
+                    <div class="orbit-item right"><i class="fas fa-microscope" style="color:#22c55e;"></i> Skin CNN</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ═══
+     TRUST BAND
+════════════════════════════════════════════════════ -->
+<div class="trust-band">
+    <div class="trust-track">
+        <!-- original set -->
+        <span class="trust-item"><i class="fas fa-shield-check"></i> Medical Grade AI</span>
+        <span class="trust-item"><i class="fas fa-brain"></i> MobileNetV2 CNN</span>
+        <span class="trust-item"><i class="fas fa-microscope"></i> 15-Class Disease Detection</span>
+        <span class="trust-item"><i class="fas fa-x-ray"></i> Chest X-Ray Analysis</span>
+        <span class="trust-item"><i class="fas fa-file-medical"></i> PDF Health Reports</span>
+        <span class="trust-item"><i class="fas fa-robot"></i> 24/7 AI Chatbot</span>
+        <span class="trust-item"><i class="fas fa-calendar-check"></i> Appointment Booking</span>
+        <span class="trust-item"><i class="fas fa-pills"></i> Medicine Recommendations</span>
+        <!-- duplicate for seamless loop -->
+        <span class="trust-item"><i class="fas fa-shield-check"></i> Medical Grade AI</span>
+        <span class="trust-item"><i class="fas fa-brain"></i> MobileNetV2 CNN</span>
+        <span class="trust-item"><i class="fas fa-microscope"></i> 15-Class Disease Detection</span>
+        <span class="trust-item"><i class="fas fa-x-ray"></i> Chest X-Ray Analysis</span>
+        <span class="trust-item"><i class="fas fa-file-medical"></i> PDF Health Reports</span>
+        <span class="trust-item"><i class="fas fa-robot"></i> 24/7 AI Chatbot</span>
+        <span class="trust-item"><i class="fas fa-calendar-check"></i> Appointment Booking</span>
+        <span class="trust-item"><i class="fas fa-pills"></i> Medicine Recommendations</span>
+    </div>
+</div>
+
+<!-- ═══
+     FEATURES SECTION
+════════════════════════════════════════════════════ -->
+<section id="features" class="features-section">
+    <div class="container">
+        <div class="text-center" data-aos="fade-up">
+            <div class="section-eyebrow"><i class="fas fa-star"></i> Core Capabilities</div>
+            <h2 class="section-title">Everything You Need for<br>Intelligent Healthcare</h2>
+            <p class="section-subtitle">Powerful AI tools engineered to give you faster, more accurate medical insight — anytime, anywhere.</p>
+        </div>
+
+        <div class="features-grid">
+            <!-- 1 Symptom Checker -->
+            <a href="/Symptom_Checker/" class="feature-card" data-tilt data-tilt-max="8" data-tilt-speed="400" data-tilt-glare data-tilt-max-glare="0.15" data-aos="fade-up" data-aos-delay="80">
+                <div class="feat-icon"><i class="fas fa-stethoscope"></i></div>
+                <div class="feat-title">AI Symptom Checker</div>
+                <p class="feat-desc">Describe symptoms naturally — our NLP engine predicts diseases with confidence scores and clinical advice.</p>
+                <div class="feat-tags"><span class="feat-tag">NLP</span><span class="feat-tag">ML</span></div>
+                <div class="feat-arrow">Try Now <i class="fas fa-arrow-right"></i></div>
+            </a>
+
+            <!-- 2 Image Detection -->
+            <a href="/Image_Recognition/" class="feature-card" data-tilt data-tilt-max="8" data-tilt-speed="400" data-tilt-glare data-tilt-max-glare="0.15" data-aos="fade-up" data-aos-delay="160">
+                <span class="feat-badge">✨ Hot</span>
+                <div class="feat-icon" style="background:linear-gradient(135deg,rgba(14,165,233,0.18),rgba(34,197,94,0.18));"><i class="fas fa-microscope"></i></div>
+                <div class="feat-title">Medical Image AI</div>
+                <p class="feat-desc">Upload skin photos or medical images. Our 15-class CNN instantly detects Melanoma, Eczema, Psoriasis, and more.</p>
+                <div class="feat-tags"><span class="feat-tag">CNN</span><span class="feat-tag green">MobileNetV2</span></div>
+                <div class="feat-arrow">Analyze Image <i class="fas fa-arrow-right"></i></div>
+            </a>
+
+            <!-- 3 X-Ray -->
+            <a href="/XRay_Recognition/" class="feature-card" data-tilt data-tilt-max="8" data-tilt-speed="400" data-tilt-glare data-tilt-max-glare="0.15" data-aos="fade-up" data-aos-delay="240">
+                <span class="feat-badge">✨ New</span>
+                <div class="feat-icon" style="background:rgba(30,58,95,0.12);color:#1e3a5f;"><i class="fas fa-x-ray"></i></div>
+                <div class="feat-title">Chest X-Ray Analysis</div>
+                <p class="feat-desc">Screen for COVID-19, Pneumonia, and Normal lung conditions with detailed AI radiological reports.</p>
+                <div class="feat-tags"><span class="feat-tag">X-Ray</span><span class="feat-tag green">87%+ Acc.</span></div>
+                <div class="feat-arrow">Analyze X-Ray <i class="fas fa-arrow-right"></i></div>
+            </a>
+
+            <!-- 4 Medicine -->
+            <a href="/Medicine_Recommendation/" class="feature-card" data-tilt data-tilt-max="8" data-tilt-speed="400" data-tilt-glare data-tilt-max-glare="0.15" data-aos="fade-up" data-aos-delay="80">
+                <div class="feat-icon"><i class="fas fa-pills"></i></div>
+                <div class="feat-title">Medicine Recommendations</div>
+                <p class="feat-desc">Get immediate treatment guidance, prescribed medicines, and necessary precautions for your condition.</p>
+                <div class="feat-tags"><span class="feat-tag">Clinical DB</span></div>
+                <div class="feat-arrow">Get Info <i class="fas fa-arrow-right"></i></div>
+            </a>
+
+            <!-- 5 Chatbot -->
+            <a href="/Demo/" class="feature-card" data-tilt data-tilt-max="8" data-tilt-speed="400" data-tilt-glare data-tilt-max-glare="0.15" data-aos="fade-up" data-aos-delay="160">
+                <div class="feat-icon" style="background:var(--color-accent-light);color:var(--color-accent);"><i class="fas fa-robot"></i></div>
+                <div class="feat-title">24/7 AI Assistant</div>
+                <p class="feat-desc">Your personal health companion — answers medical queries, detects emergencies, and supports image uploads anytime.</p>
+                <div class="feat-tags"><span class="feat-tag green">Always On</span><span class="feat-tag">NLP</span></div>
+                <div class="feat-arrow">Start Chat <i class="fas fa-arrow-right"></i></div>
+            </a>
+
+            <!-- 6 Appointments -->
+            <a href="/Book_Appointment/" class="feature-card" data-tilt data-tilt-max="8" data-tilt-speed="400" data-tilt-glare data-tilt-max-glare="0.15" data-aos="fade-up" data-aos-delay="240">
+                <div class="feat-icon" style="background:rgba(139,92,246,0.12);color:#8b5cf6;"><i class="fas fa-calendar-plus"></i></div>
+                <div class="feat-title">Doctor Appointments</div>
+                <p class="feat-desc">Browse verified doctors by specialisation, check availability, and book appointments in seconds.</p>
+                <div class="feat-tags"><span class="feat-tag">Fast Booking</span></div>
+                <div class="feat-arrow">Book Now <i class="fas fa-arrow-right"></i></div>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- ═══
+     LIVE STATS
+════════════════════════════════════════════════════ -->
+<section class="stats-section">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-6 col-md-3" data-aos="fade-up" data-aos-delay="0">
+                <div class="stat-box">
+                    <div class="stat-icon-lg">🤖</div>
+                    <div class="stat-num counter" data-target="15">0</div>
+                    <div class="stat-desc">Detectable Conditions</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3" data-aos="fade-up" data-aos-delay="100">
+                <div class="stat-box">
+                    <div class="stat-icon-lg">🎯</div>
+                    <div class="stat-num">87%+</div>
+                    <div class="stat-desc">X-Ray Model Accuracy</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3" data-aos="fade-up" data-aos-delay="200">
+                <div class="stat-box">
+                    <div class="stat-icon-lg">⚡</div>
+                    <div class="stat-num">&lt;0.2s</div>
+                    <div class="stat-desc">Inference Latency</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3" data-aos="fade-up" data-aos-delay="300">
+                <div class="stat-box">
+                    <div class="stat-icon-lg">📄</div>
+                    <div class="stat-num">PDF</div>
+                    <div class="stat-desc">Clinical Health Reports</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══
+     ABOUT SECTION
+════════════════════════════════════════════════════ -->
+<section id="about" class="about-section">
+    <div class="container">
+        <div class="row align-items-center gy-5">
+            <!-- Left -->
+            <div class="col-lg-6 pe-lg-5" data-aos="fade-right">
+                <div class="about-badge"><i class="fas fa-graduation-cap"></i> Final Year Project</div>
+                <h2 class="section-title text-start mb-4">Empowering Patients<br>through <span class="gradient-text">Artificial Intelligence</span></h2>
+                <p style="color:var(--color-text-muted); font-size:1.05rem; line-height:1.75; margin-bottom:20px;">
+                    The AI Healthcare Chatbot bridges the gap between patients and medical information using enterprise-grade AI. From skin lesion detection to chest X-ray screening — everything in one intelligent platform.
+                </p>
+                <ul class="check-list list-unstyled mb-5">
+                    <li><i class="fas fa-check-circle"></i> MobileNetV2 CNN trained on 15 disease classes</li>
+                    <li><i class="fas fa-check-circle"></i> NLP-powered symptom retrieval with TF-IDF</li>
+                    <li><i class="fas fa-check-circle"></i> Secure patient data & medical history tracking</li>
+                    <li><i class="fas fa-check-circle"></i> One-click clinical PDF health reports</li>
+                    <li><i class="fas fa-check-circle"></i> Emergency detection with risk-level alerts</li>
+                </ul>
+                <a href="/Demo/" class="btn-glow">
+                    <i class="fas fa-robot"></i> Launch AI Assistant
+                </a>
+            </div>
+
+            <!-- Right: Status Card -->
+            <div class="col-lg-6" data-aos="fade-left" data-aos-delay="150">
+                <div class="status-card">
+                    <div class="d-flex align-items-center gap-3 mb-28" style="margin-bottom:28px;">
+                        <div class="navbar-logo" style="width:48px;height:48px;font-size:20px;flex-shrink:0;"><i class="fas fa-heartbeat"></i></div>
+                        <div>
+                            <h5 class="mb-0 fw-800">System Status</h5>
+                            <small style="color:var(--color-text-muted);">All AI models operational</small>
+                        </div>
+                        <span class="badge bg-success-subtle text-success ms-auto fs-6 px-3 py-2 rounded-pill">
+                            <i class="fas fa-circle me-1" style="font-size:8px;vertical-align:middle;"></i> Live
+                        </span>
+                    </div>
+
+                    <div class="status-item">
+                        <span><i class="fas fa-microscope me-2" style="color:var(--color-primary);"></i>Medical Image CNN</span>
+                        <div class="d-flex align-items-center gap-2"><div class="status-dot"></div><small style="color:var(--color-accent);font-weight:600;">Online</small></div>
+                    </div>
+                    <div class="status-item">
+                        <span><i class="fas fa-x-ray me-2" style="color:#0ea5e9;"></i>Chest X-Ray Model</span>
+                        <div class="d-flex align-items-center gap-2"><div class="status-dot"></div><small style="color:var(--color-accent);font-weight:600;">Online</small></div>
+                    </div>
+                    <div class="status-item">
+                        <span><i class="fas fa-brain me-2" style="color:#8b5cf6;"></i>Brain MRI Classifier</span>
+                        <div class="d-flex align-items-center gap-2"><div class="status-dot"></div><small style="color:var(--color-accent);font-weight:600;">Online</small></div>
+                    </div>
+                    <div class="status-item">
+                        <span><i class="fas fa-robot me-2" style="color:var(--color-accent);"></i>NLP Chatbot Engine</span>
+                        <div class="d-flex align-items-center gap-2"><div class="status-dot"></div><small style="color:var(--color-accent);font-weight:600;">Online</small></div>
+                    </div>
+                    <div class="status-item">
+                        <span><i class="fas fa-file-pdf me-2" style="color:#ef4444;"></i>PDF Report Generator</span>
+                        <div class="d-flex align-items-center gap-2"><div class="status-dot"></div><small style="color:var(--color-accent);font-weight:600;">Online</small></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══
+     CTA BANNER
+════════════════════════════════════════════════════ -->
+<section class="cta-section">
+    <div class="container" data-aos="zoom-in">
+        <div class="cta-card">
+            <h2>Ready to Transform Your Healthcare Experience?</h2>
+            <p>Join thousands of users who trust AI-powered diagnosis, X-Ray screening, and smart symptom checking.</p>
+            <a href="/User_Registeration/" class="btn-white">
+                <i class="fas fa-user-plus"></i> Get Started Free
+            </a>
+        </div>
+    </div>
+</section>
+
+<script>
+// ── Particles.js config ──
+particlesJS('particles-js', {
+    particles: {
+        number: { value: 60, density: { enable: true, value_area: 900 } },
+        color: { value: ['#0ea5e9', '#22c55e', '#8b5cf6'] },
+        shape: { type: 'circle' },
+        opacity: { value: 0.5, random: true, anim: { enable: true, speed: 0.8, opacity_min: 0.1 } },
+        size: { value: 3, random: true },
+        line_linked: { enable: true, distance: 140, color: '#0ea5e9', opacity: 0.15, width: 1 },
+        move: { enable: true, speed: 1.5, random: true, out_mode: 'out' }
+    },
+    interactivity: {
+        detect_on: 'canvas',
+        events: { onhover: { enable: true, mode: 'grab' }, onclick: { enable: true, mode: 'push' } },
+        modes: { grab: { distance: 160, line_linked: { opacity: 0.4 } }, push: { particles_nb: 3 } }
+    }
+});
+
+// ── Typed text animation ──
+const phrases = ['Anytime.', 'Anywhere.', 'Accurately.'];
+let pi = 0, ci = 0, deleting = false;
+const el = document.getElementById('typed-text');
+function typeLoop() {
+    const current = phrases[pi];
+    if (!deleting) {
+        el.textContent = current.slice(0, ++ci);
+        if (ci === current.length) { deleting = true; setTimeout(typeLoop, 1600); return; }
+    } else {
+        el.textContent = current.slice(0, --ci);
+        if (ci === 0) { deleting = false; pi = (pi + 1) % phrases.length; }
+    }
+    setTimeout(typeLoop, deleting ? 60 : 95);
+}
+typeLoop();
+
+// ── Counter animation ──
+function animateCounters() {
+    document.querySelectorAll('[data-target]').forEach(el => {
+        const target = +el.dataset.target;
+        if (!target) return;
+        let current = 0;
+        const step = Math.max(1, Math.floor(target / 60));
+        const timer = setInterval(() => {
+            current = Math.min(current + step, target);
+            el.textContent = current;
+            if (current >= target) clearInterval(timer);
+        }, 25);
+    });
+}
+
+// Trigger counters when they enter view
+const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { animateCounters(); obs.disconnect(); } });
+}, { threshold: 0.3 });
+const heroStats = document.querySelector('.hero-stats');
+if (heroStats) obs.observe(heroStats);
+
+document.querySelectorAll('.counter').forEach(el => {
+    const obs2 = new IntersectionObserver((entries) => {
+        entries.forEach(e => {
+            if (e.isIntersecting) {
+                const target = +el.dataset.target;
+                let cur = 0;
+                const timer = setInterval(() => {
+                    cur = Math.min(cur + 1, target);
+                    el.textContent = cur;
+                    if (cur >= target) clearInterval(timer);
+                }, 40);
+                obs2.disconnect();
+            }
+        });
+    }, { threshold: 0.5 });
+    obs2.observe(el);
+});
+
+// VanillaTilt init
+VanillaTilt.init(document.querySelectorAll('.feature-card'), {
+    max: 8, speed: 400, glare: true, 'max-glare': 0.15
+});
+</script>
+
+{% endblock %}

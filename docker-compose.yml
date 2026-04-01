@@ -1,0 +1,56 @@
+version: '3.8'
+
+services:
+  # ── MongoDB (local dev database) ────────────────────────────────────────────
+  mongo:
+    image: mongo:6.0
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - healthcare_net
+    healthcheck:
+      test: echo 'db.runCommand("ping").ok' | mongosh localhost:27017/test --quiet
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ── Django web application ──────────────────────────────────────────────────
+  web:
+    build: .
+    # Use gunicorn in local Docker too (matches production)
+    command: >
+      gunicorn AI_HealthCareBot_Website.wsgi:application
+      --bind 0.0.0.0:8000
+      --workers 2
+      --timeout 120
+      --reload
+    ports:
+      - "8000:8000"
+    depends_on:
+      mongo:
+        condition: service_healthy
+    environment:
+      # Django settings — override these in production via env vars
+      - DJANGO_DEBUG=True
+      - DJANGO_SECRET_KEY=local-dev-secret-key-change-in-production
+      - DJANGO_ALLOWED_HOSTS=localhost 127.0.0.1 0.0.0.0
+      # MongoDB URI — points to local mongo service
+      - MONGODB_URI=mongodb://mongo:27017/
+    volumes:
+      - .:/app
+      - static_volume:/app/assets
+      - media_volume:/app/media
+    networks:
+      - healthcare_net
+
+volumes:
+  mongo_data:
+  static_volume:
+  media_volume:
+
+networks:
+  healthcare_net:
+    driver: bridge

@@ -1,0 +1,589 @@
+{% extends 'Base.html' %}
+{% block content %}
+{% if messages %}
+    {% for message in messages %}
+        {% if message.tags %}<script>alert("{{ message }}")</script>{% endif %}
+    {% endfor %}
+{% endif %}
+{% load static %}
+
+<style>
+/* --- Chat Container Animation --- */
+@keyframes slideUpChat {
+    from { opacity: 0; transform: translateY(100px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.chatbot-wrapper {
+    max-width: 600px;
+    margin: 40px auto 60px;
+    animation: slideUpChat 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    padding: 0 15px;
+}
+
+.chat-box {
+    background: var(--color-surface, white);
+    border-radius: 24px;
+    box-shadow: var(--shadow-lg), 0 20px 40px rgba(14, 165, 233, 0.1);
+    border: 1px solid var(--color-border, rgba(14, 165, 233, 0.1));
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    height: 600px;
+    max-height: 80vh;
+    transition: background-color 0.35s ease, border-color 0.35s ease;
+}
+
+/* --- Chat Header --- */
+.chat-header {
+    background: linear-gradient(135deg, var(--color-primary), var(--color-primary-dark));
+    color: white;
+    padding: 20px 24px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.chat-bot-avatar {
+    width: 45px;
+    height: 45px;
+    background: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-primary);
+    font-size: 20px;
+    box-shadow: var(--shadow-sm);
+}
+
+.chat-header-info h4 {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+.chat-header-info p {
+    margin: 0;
+    font-size: 0.85rem;
+    opacity: 0.9;
+}
+
+/* --- Chat Messages Area --- */
+.chat-messages {
+    flex: 1;
+    padding: 24px;
+    overflow-y: auto;
+    background: var(--color-bg);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    scroll-behavior: smooth;
+}
+
+.chat-messages::-webkit-scrollbar {
+    width: 6px;
+}
+.chat-messages::-webkit-scrollbar-track {
+    background: transparent;
+}
+.chat-messages::-webkit-scrollbar-thumb {
+    background: var(--color-scrollbar, #cbd5e1);
+    border-radius: 10px;
+}
+
+/* --- Message Bubbles --- */
+@keyframes messagePop {
+    from { opacity: 0; transform: scale(0.9) translateY(10px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.message-row {
+    display: flex;
+    width: 100%;
+}
+
+.message-row.user {
+    justify-content: flex-end;
+}
+
+.message-row.bot {
+    justify-content: flex-start;
+}
+
+.message-bubble {
+    padding: 14px 18px;
+    border-radius: 20px;
+    max-width: 80%;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    animation: messagePop 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    position: relative;
+    word-wrap: break-word;
+}
+
+.message-row.user .message-bubble {
+    background: linear-gradient(135deg, var(--color-primary), #3b82f6);
+    color: white;
+    border-bottom-right-radius: 4px;
+    box-shadow: 0 4px 15px rgba(14, 165, 233, 0.2);
+}
+
+.message-row.bot .message-bubble {
+    background: var(--color-surface, white);
+    color: var(--color-text-main);
+    border-bottom-left-radius: 4px;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--color-border, rgba(0,0,0,0.05));
+    transition: background-color 0.35s ease;
+}
+
+/* --- Typing Indicator --- */
+.typing-indicator {
+    display: none;
+    padding: 14px 18px;
+    background: var(--color-surface, white);
+    border-radius: 20px;
+    border-bottom-left-radius: 4px;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--color-border, rgba(0,0,0,0.05));
+    width: fit-content;
+    gap: 4px;
+    align-items: center;
+    animation: messagePop 0.3s ease;
+    transition: background-color 0.35s ease;
+}
+
+.typing-dot {
+    width: 6px;
+    height: 6px;
+    background: var(--color-text-muted);
+    border-radius: 50%;
+    animation: typingBounce 1.4s infinite ease-in-out both;
+}
+
+.typing-dot:nth-child(1) { animation-delay: -0.32s; }
+.typing-dot:nth-child(2) { animation-delay: -0.16s; }
+
+@keyframes typingBounce {
+    0%, 80%, 100% { transform: scale(0); }
+    40% { transform: scale(1); }
+}
+
+/* --- Input Area --- */
+.chat-input-area {
+    padding: 20px;
+    background: var(--color-surface, white);
+    border-top: 1px solid var(--color-border, rgba(0,0,0,0.05));
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    transition: background-color 0.35s ease, border-color 0.35s ease;
+}
+
+.chat-input-wrapper {
+    flex: 1;
+    background: var(--color-input-bg, var(--color-bg));
+    border: 1px solid var(--color-input-border, #e2e8f0);
+    border-radius: 30px;
+    padding: 8px 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: var(--transition-smooth), background-color 0.35s ease;
+}
+
+.chat-input-wrapper:focus-within {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px var(--color-primary-light);
+}
+
+.chat-input-field {
+    border: none;
+    background: transparent;
+    flex: 1;
+    padding: 8px 0;
+    outline: none;
+    font-size: 0.95rem;
+    color: var(--color-text-main);
+}
+
+.chat-input-field::placeholder {
+    color: var(--color-text-muted);
+}
+
+.icon-btn {
+    background: transparent;
+    border: none;
+    color: var(--color-text-muted);
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: var(--transition-smooth);
+}
+
+.icon-btn:hover {
+    color: var(--color-primary);
+    background: var(--color-primary-light);
+}
+
+.send-btn {
+    background: var(--color-primary);
+    color: white;
+    border: none;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 1.1rem;
+    transition: var(--transition-smooth);
+    box-shadow: 0 4px 10px rgba(14, 165, 233, 0.3);
+}
+
+.send-btn:hover {
+    transform: scale(1.05);
+    background: var(--color-primary-dark);
+}
+
+.send-btn:hover {
+    transform: scale(1.05);
+    background: var(--color-primary-dark);
+}
+
+@keyframes pulse-mic {
+    0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); }
+    70% { transform: scale(1.1); box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+    100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+}
+
+/* --- TTS Button --- */
+.tts-btn {
+    background: transparent;
+    border: none;
+    color: var(--color-text-muted, #94a3b8);
+    cursor: pointer;
+    padding: 8px;
+    margin-left: 8px;
+    border-radius: 50%;
+    transition: all 0.2s ease;
+    align-self: flex-end;
+    font-size: 0.9rem;
+}
+.tts-btn:hover {
+    color: var(--color-primary, #0ea5e9);
+    background: rgba(14, 165, 233, 0.1);
+}
+</style>
+
+<div class="chatbot-wrapper">
+    <div class="chat-box">
+        <!-- Header -->
+        <div class="chat-header">
+            <div class="chat-bot-avatar">
+                <i class="fas fa-robot"></i>
+            </div>
+            <div class="chat-header-info">
+                <h4>AI Medical Assistant</h4>
+                <p>Online | Ready to help</p>
+            </div>
+        </div>
+
+        <!-- Messages -->
+        <div class="chat-messages" id="chat-messages">
+            <div class="message-row bot">
+                <div class="message-bubble">
+                    Hello! I'm your AI Medical Assistant. How can I help you today? Please describe your symptoms or ask a health-related question.
+                </div>
+                <button class="tts-btn" title="Read aloud" onclick="speakText('Hello! I am your AI Medical Assistant. How can I help you today? Please describe your symptoms or ask a health-related question.')">
+                    <i class="fas fa-volume-up"></i>
+                </button>
+            </div>
+            
+            <div id="typing-indicator" class="typing-indicator">
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+            </div>
+        </div>
+
+        <!-- Input -->
+        <div class="chat-input-area">
+            <button class="icon-btn" onclick="triggerFileUpload()" title="Upload Image">
+                <i class="fas fa-image"></i>
+            </button>
+            <input type="file" id="image-upload" style="display: none;" accept="image/*">
+
+            <div class="chat-input-wrapper">
+                <input type="text" id="user-input" class="chat-input-field" placeholder="Type your symptoms here..." onkeypress="handleKeyPress(event)">
+                <button class="icon-btn" id="mic-btn" title="Voice Input" onclick="startVoiceInput()">
+                    <i class="fas fa-microphone" id="mic-icon"></i>
+                </button>
+            </div>
+
+            <button class="send-btn" onclick="sendMessage()" title="Send Message">
+                <i class="fas fa-paper-plane"></i>
+            </button>
+        </div>
+    </div>
+</div>
+
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+<!-- Install Tesseract.js for Frontend Text Extraction -->
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script>
+const chatMessages = document.getElementById("chat-messages");
+const typingIndicator = document.getElementById("typing-indicator");
+
+function appendMessage(user, message) {
+    const messageRow = document.createElement("div");
+    messageRow.className = `message-row ${user}`;
+    
+    const messageBubble = document.createElement("div");
+    messageBubble.className = "message-bubble";
+    messageBubble.innerText = message;
+    
+    messageRow.appendChild(messageBubble);
+
+    if (user === 'bot') {
+        const ttsBtn = document.createElement("button");
+        ttsBtn.className = "tts-btn";
+        ttsBtn.innerHTML = '<i class="fas fa-volume-up"></i>';
+        ttsBtn.title = "Read aloud";
+        ttsBtn.onclick = () => speakText(message);
+        messageRow.appendChild(ttsBtn);
+    }
+    
+    // Insert before typing indicator
+    chatMessages.insertBefore(messageRow, typingIndicator);
+    
+    // Scroll to bottom
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+function showTyping() {
+    typingIndicator.style.display = "flex";
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+function hideTyping() {
+    typingIndicator.style.display = "none";
+}
+
+function sendMessage() {
+    const userInput = document.getElementById("user-input");
+    const userMessage = userInput.value.trim();
+    if(!userMessage) return;
+    
+    // 1. Add User Message
+    appendMessage("user", userMessage);
+    userInput.value = "";
+    
+    // 2. Show Typing Indicator
+    showTyping();
+
+    // 3. AJAX Call to Backend
+    $.ajax({
+        type: "POST",
+        url: '/Message/',
+        data: {
+            'message': userMessage,
+            csrfmiddlewaretoken: '{{ csrf_token }}'
+        },
+        success: function(data) {
+            // Hide typing after brief artificial delay for smooth UX
+            setTimeout(() => {
+                hideTyping();
+                const botResponse = data.respond;
+                appendMessage("bot", botResponse);
+            }, 600);
+        },
+        error: function() {
+            setTimeout(() => {
+                hideTyping();
+                appendMessage("bot", "Sorry, I am having trouble connecting to the server.");
+            }, 600);
+        }
+    });
+}
+
+function handleKeyPress(e) {
+    if(e.key === 'Enter') {
+        sendMessage();
+    }
+}
+
+function triggerFileUpload() {
+    document.getElementById('image-upload').click();
+}
+
+// --- Integrated Image Analysis Handler ---
+document.getElementById('image-upload').addEventListener('change', function() {
+    if(this.files && this.files[0]) {
+        const file = this.files[0];
+        const reader = new FileReader();
+
+        reader.onload = function(e) {
+            // 1. Show image thumbnail in the user bubble
+            const msgRow = document.createElement("div");
+            msgRow.className = "message-row user";
+            const imgEl = document.createElement("img");
+            imgEl.src = e.target.result;
+            imgEl.style.cssText = "max-width:200px;max-height:200px;border-radius:14px;display:block;box-shadow:0 4px 12px rgba(0,0,0,0.25);cursor:pointer";
+            imgEl.onclick = () => window.open(e.target.result, '_blank');
+            msgRow.appendChild(imgEl);
+            chatMessages.insertBefore(msgRow, typingIndicator);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+
+            // 2. Show "Analysing..." status
+            showTyping();
+            
+            // 3. Send to Backend for CNN Analysis
+            const formData = new FormData();
+            formData.append('image', file);
+            formData.append('csrfmiddlewaretoken', '{{ csrf_token }}');
+
+            $.ajax({
+                type: "POST",
+                url: '/Message/',
+                data: formData,
+                processData: false,
+                contentType: false,
+                success: function(data) {
+                    hideTyping();
+                    appendMessage("bot", data.respond);
+                },
+                error: function() {
+                    hideTyping();
+                    appendMessage("bot", "⚠️ Sorry, there was an error analyzing your image. Please try again.");
+                }
+            });
+
+            // Reset file input
+            document.getElementById('image-upload').value = '';
+        };
+
+        reader.readAsDataURL(file);
+    }
+});
+
+
+// --- Web Speech API (Text-to-Speech) ---
+function speakText(text) {
+    if (!window.speechSynthesis) {
+        alert("Your browser does not support Text-to-Speech.");
+        return;
+    }
+    
+    // Cancel any currently playing speech to prevent overlap
+    window.speechSynthesis.cancel();
+    
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = 'en-US';
+    utterance.rate = 1.0;
+    utterance.pitch = 1.0;
+    
+    // Find a good voice (optional, browser will use default if omitted)
+    const voices = window.speechSynthesis.getVoices();
+    const preferredVoice = voices.find(v => v.lang.includes('en-') && v.name.includes('Female'));
+    if (preferredVoice) {
+        utterance.voice = preferredVoice;
+    }
+
+    window.speechSynthesis.speak(utterance);
+}
+
+// Ensure voices are loaded (some browsers load them asynchronously)
+window.speechSynthesis.onvoiceschanged = function() {
+    window.speechSynthesis.getVoices();
+};
+
+// --- Web Speech API (Voice Input) ---
+let recognition = null;
+let isRecording = false;
+
+function startVoiceInput() {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    
+    if (!SpeechRecognition) {
+        alert("Your browser does not support Voice Input. Please try Chrome or Edge.");
+        return;
+    }
+    
+    const micBtn = document.getElementById('mic-btn');
+    const micIcon = document.getElementById('mic-icon');
+    const userInput = document.getElementById('user-input');
+
+    if (isRecording && recognition) {
+        // If already recording, stop it manually (toggle off)
+        recognition.stop();
+        return;
+    }
+    
+    recognition = new SpeechRecognition();
+    recognition.lang = 'en-US';
+    recognition.continuous = true;  // Keep listening in noisy environments
+    recognition.interimResults = true; // Show real-time transcription
+    recognition.maxAlternatives = 1;
+    
+    let baseTranscript = userInput.value;
+    
+    recognition.onstart = function() {
+        isRecording = true;
+        micIcon.style.color = '#ef4444'; // Red color indicating listening
+        micIcon.classList.remove('fa-microphone');
+        micIcon.classList.add('fa-microphone-lines');
+        micBtn.style.animation = 'pulse-mic 1.5s infinite';
+        userInput.placeholder = "Listening... (Click mic to stop)";
+    };
+    
+    recognition.onresult = function(event) {
+        let interimTranscript = '';
+        let newFinal = '';
+        
+        for (let i = event.resultIndex; i < event.results.length; ++i) {
+            if (event.results[i].isFinal) {
+                newFinal += event.results[i][0].transcript;
+            } else {
+                interimTranscript += event.results[i][0].transcript;
+            }
+        }
+        
+        if (newFinal) {
+            baseTranscript += (baseTranscript ? ' ' : '') + newFinal;
+        }
+        
+        userInput.value = baseTranscript + (interimTranscript ? ' ' + interimTranscript : '');
+    };
+    
+    recognition.onerror = function(event) {
+        console.error("Speech recognition error", event.error);
+        if(event.error === 'not-allowed') {
+            alert("Microphone access blocked. Please allow microphone permissions in your browser.");
+        }
+        resetMicIcon();
+    };
+    
+    recognition.onend = function() {
+        resetMicIcon();
+    };
+    
+    function resetMicIcon() {
+        isRecording = false;
+        micIcon.style.color = '';
+        micIcon.classList.add('fa-microphone');
+        micIcon.classList.remove('fa-microphone-lines');
+        micBtn.style.animation = 'none';
+        userInput.placeholder = "Type your symptoms here...";
+    }
+    
+    recognition.start();
+}
+</script>
+{% endblock %}

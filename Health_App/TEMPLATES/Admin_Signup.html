@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Sign Up | Medical Chat Data</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    /* === Modern Medical AI Sign-In Redesign === */
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: "Poppins", sans-serif;
+      background: linear-gradient(135deg, #e8f2ff 0%, #f9fbff 100%);
+      color: #1e2a44;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* === Floating Gradient Background === */
+    .blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(120px);
+      opacity: 0.5;
+      z-index: 0;
+      animation: float 12s ease-in-out infinite alternate;
+    }
+
+    .blob1 {
+      width: 450px;
+      height: 450px;
+      background: radial-gradient(circle, #3b82f6, #06b6d4);
+      top: 10%;
+      left: 8%;
+    }
+
+    .blob2 {
+      width: 500px;
+      height: 500px;
+      background: radial-gradient(circle, #00c6ff, #00ffc6);
+      bottom: 10%;
+      right: 8%;
+      animation-delay: 5s;
+    }
+
+    @keyframes float {
+      0% {
+        transform: translateY(0) scale(1);
+      }
+
+      50% {
+        transform: translateY(-40px) scale(1.05);
+      }
+
+      100% {
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* === Header === */
+    .header {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      padding: 14px 50px;
+      background: rgba(255, 255, 255, 0.6);
+      backdrop-filter: blur(15px);
+      border-bottom: 1px solid rgba(200, 200, 200, 0.3);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+      z-index: 10;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .header-left img {
+      width: 45px;
+      height: 45px;
+      border-radius: 50%;
+      box-shadow: 0 2px 8px rgba(59, 130, 246, 0.4);
+    }
+
+    .header-left h2 {
+      font-size: 22px;
+      font-weight: 600;
+      color: #1e3a8a;
+    }
+
+    /* === Login Section === */
+    .main-container {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding-top: 60px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* === Login Box (Glassmorphic) === */
+    .login-box {
+      width: 420px;
+      background: rgba(255, 255, 255, 0.25);
+      backdrop-filter: blur(25px);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 20px;
+      box-shadow: 0 12px 45px rgba(0, 0, 0, 0.1);
+      padding: 45px 40px;
+      text-align: center;
+      transition: all 0.4s ease-in-out;
+    }
+
+    .login-box:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 16px 60px rgba(59, 130, 246, 0.3);
+    }
+
+    .login-box h2 {
+      font-weight: 600;
+      color: #1f3a5d;
+      font-size: 24px;
+      letter-spacing: 0.5px;
+      margin-bottom: 25px;
+      text-transform: capitalize;
+    }
+
+    .login-box h2::after {
+      content: "";
+      display: block;
+      width: 60px;
+      height: 3px;
+      margin: 10px auto;
+      background: linear-gradient(90deg, #3b82f6, #06b6d4);
+      border-radius: 10px;
+    }
+
+    /* === Input Fields === */
+    .form-label {
+      color: #1e293b;
+      font-size: 15px;
+      font-weight: 500;
+      text-align: left;
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .input-group {
+      display: flex;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .input-group-text {
+      background: linear-gradient(135deg, #3b82f6, #06b6d4);
+      color: #fff;
+      padding: 10px 12px;
+      border-radius: 12px 0 0 12px;
+      border: none;
+      font-size: 18px;
+    }
+
+    .form-control {
+      flex: 1;
+      border-radius: 0 12px 12px 0;
+      background: rgba(255, 255, 255, 0.5);
+      border: 1px solid rgba(180, 180, 180, 0.4);
+      padding: 12px;
+      color: #1e293b;
+      font-size: 15px;
+      transition: all 0.3s ease;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: #3b82f6;
+      box-shadow: 0 0 10px rgba(59, 130, 246, 0.3);
+    }
+
+    /* === Button === */
+    .btn-login {
+      background: linear-gradient(135deg, #3b82f6, #06b6d4);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 20px;
+      font-size: 16px;
+      font-weight: 500;
+      width: 100%;
+      margin-top: 10px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .btn-login:hover {
+      background: linear-gradient(135deg, #06b6d4, #3b82f6);
+      transform: scale(1.04);
+      box-shadow: 0 8px 25px rgba(59, 130, 246, 0.3);
+    }
+
+    /* === Footer === */
+    .login-footer {
+      margin-top: 30px;
+      font-size: 13px;
+      color: #64748b;
+      opacity: 0.9;
+      letter-spacing: 0.3px;
+      transition: color 0.3s;
+    }
+
+    .login-footer:hover {
+      color: #1e3a8a;
+    }
+
+    /* === Alerts === */
+    .alert {
+      padding: 10px 15px;
+      border-radius: 8px;
+      background-color: #fca5a5;
+      color: #7f1d1d;
+      margin-bottom: 20px;
+      font-size: 14px;
+      text-align: left;
+      display: block;
+    }
+    
+    .alert-info {
+        background-color: #93c5fd;
+        color: #1e3a8a;
+    }
+
+    /* === Responsive === */
+    @media (max-width: 768px) {
+      .login-box {
+        width: 90%;
+        padding: 35px 25px;
+      }
+
+      .header {
+        padding: 10px 20px;
+      }
+
+      .header-left h2 {
+        font-size: 18px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Floating Background Blobs -->
+  <div class="blob blob1"></div>
+  <div class="blob blob2"></div>
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-left">
+      <img src="https://cdn-icons-png.flaticon.com/512/2950/2950660.png" alt="Logo" />
+      <h2>Medical Chat Data</h2>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-container">
+    <div class="login-box">
+      <h2>Admin Registration 📝</h2>
+
+      {% if messages %}
+        {% for message in messages %}
+          <div class="alert {% if message.tags %}alert-{{ message.tags }}{% endif %}">
+              {{ message }}
+          </div>
+        {% endfor %}
+      {% endif %}
+
+      <form method="POST" action="{% url 'Admin_Signup' %}">
+        {% csrf_token %}
+        <label class="form-label">Username</label>
+        <div class="input-group">
+          <span class="input-group-text">👤</span>
+          <input type="text" name="aname" class="form-control" placeholder="Enter new admin username" required />
+        </div>
+
+        <label class="form-label">Password</label>
+        <div class="input-group">
+          <span class="input-group-text">🔒</span>
+          <input type="password" name="apass" class="form-control" placeholder="Enter new password" required />
+        </div>
+
+        <button type="submit" class="btn-login">Sign Up</button>
+      </form>
+
+      <div class="login-footer">
+        Already have an account? <a href="{% url 'Admin_Login' %}" style="color:#3b82f6; text-decoration:none;">Log In</a>
+      </div>
+    </div>
+  </div>
+
+</body>
+
+</html>

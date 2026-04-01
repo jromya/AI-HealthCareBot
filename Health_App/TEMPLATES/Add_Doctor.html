@@ -1,0 +1,108 @@
+{% extends 'Base.html' %}
+{% block content %}
+{% if messages %}
+    {% for message in messages %}
+        {% if message.tags %}<script>alert("{{ message }}")</script>{% endif %}
+    {% endfor %}
+{% endif %}
+
+<style>
+.form-container { max-width: 650px; margin: 30px auto; position: relative; z-index: 1; }
+
+.form-card {
+    background: rgba(255,255,255,0.15);
+    backdrop-filter: blur(25px);
+    border-radius: 20px;
+    padding: 35px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.12);
+    border: 1px solid rgba(255,255,255,0.3);
+}
+
+.form-card h2 {
+    font-weight: 700;
+    background: linear-gradient(135deg, #3b82f6, #06b6d4);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.form-control {
+    border-radius: 12px;
+    padding: 12px 16px;
+    border: 2px solid rgba(59,130,246,0.2);
+    background: rgba(255,255,255,0.3);
+}
+
+.form-control:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 15px rgba(59,130,246,0.15);
+}
+
+.btn-save {
+    background: linear-gradient(135deg, #3b82f6, #06b6d4);
+    border: none;
+    color: white;
+    padding: 14px;
+    border-radius: 15px;
+    font-weight: 600;
+    width: 100%;
+    transition: all 0.3s;
+}
+
+.btn-save:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(59,130,246,0.4);
+    color: white;
+}
+</style>
+
+<div class="form-container">
+    <div class="form-card">
+        <h2><i class="fas fa-user-md me-2"></i>Add Doctor</h2>
+        <p class="text-muted mb-4">Register a new doctor to the system</p>
+
+        <form method="POST" action="/Add_Doctor/">
+            {% csrf_token %}
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label fw-500">Doctor's Name</label>
+                    <input type="text" name="name" class="form-control" placeholder="Dr. John Smith" required>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label fw-500">Specialization</label>
+                    <input type="text" name="specialization" class="form-control" placeholder="Cardiologist" required>
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label fw-500">Hospital</label>
+                <input type="text" name="hospital" class="form-control" placeholder="City General Hospital" required>
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label fw-500">Available Days</label>
+                    <input type="text" name="available_days" class="form-control" placeholder="Mon-Fri" required>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label fw-500">Available Time</label>
+                    <input type="text" name="available_time" class="form-control" placeholder="09:00 AM - 05:00 PM" required>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label fw-500">Consultation Fee (₹)</label>
+                    <input type="number" name="fee" class="form-control" placeholder="500" required>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label fw-500">Phone</label>
+                    <input type="text" name="phone" class="form-control" placeholder="+91 XXXXX XXXXX" required>
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label fw-500">Email (Optional)</label>
+                <input type="email" name="email" class="form-control" placeholder="doctor@hospital.com">
+            </div>
+            <button type="submit" class="btn btn-save"><i class="fas fa-save me-2"></i>Add Doctor</button>
+        </form>
+    </div>
+</div>
+
+{% endblock %}

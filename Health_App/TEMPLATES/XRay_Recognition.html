@@ -1,0 +1,348 @@
+{% extends "Base.html" %}
+{% block content %}
+<style>
+  .xray-hero {
+    background: linear-gradient(135deg, #1e3a5f 0%, #0ea5e9 60%, #06b6d4 100%);
+    padding: 60px 0 40px;
+    text-align: center;
+    color: white;
+    position: relative;
+    overflow: hidden;
+  }
+  .xray-hero::after {
+    content: '';
+    position: absolute;
+    bottom: -2px; left: 0; right: 0;
+    height: 50px;
+    background: var(--color-bg);
+    clip-path: ellipse(55% 100% at 50% 100%);
+  }
+  .xray-bg-grid {
+    position: absolute; inset: 0; pointer-events: none;
+    background-image: linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+
+  .upload-zone {
+    border: 2px dashed rgba(14,165,233,0.6);
+    border-radius: 20px; padding: 50px 30px;
+    text-align: center; background: var(--color-primary-light);
+    cursor: pointer; transition: all 0.3s ease; position: relative;
+  }
+  .upload-zone:hover, .upload-zone.dragover {
+    border-color: var(--color-primary); background: rgba(14,165,233,0.12); transform: scale(1.01);
+  }
+  .upload-zone input[type="file"] {
+    position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%;
+  }
+
+  .xray-preview-wrap {
+    position: relative; display:inline-block; margin-top:18px;
+  }
+  .preview-img {
+    max-width: 100%; max-height: 260px; border-radius: 14px;
+    object-fit: contain; border: 2px solid var(--color-border);
+    box-shadow: var(--shadow-md); filter: brightness(1.05) contrast(1.1);
+    /* slight medical look */ backdrop-filter: invert(0%);
+  }
+  .xray-overlay {
+    position: absolute; top: 10px; left: 10px;
+    background: rgba(0,0,0,0.55); color: #7dd3fc;
+    font-size: 0.72rem; font-weight: 700; padding: 4px 10px;
+    border-radius: 6px; letter-spacing: 1px;
+  }
+
+  .result-card {
+    border-radius: 20px; background: var(--color-card-bg);
+    border: 1px solid var(--color-border); box-shadow: var(--shadow-lg); padding: 28px;
+    animation: slideIn 0.5s ease;
+  }
+  @keyframes slideIn { from { opacity:0; transform:translateY(24px); } to { opacity:1; transform:translateY(0); } }
+
+  .diagnosis-badge {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 12px 24px; border-radius: 50px; font-weight: 800; font-size: 1.1rem;
+  }
+  .diag-normal  { background:#dcfce7; color:#15803d; }
+  .diag-pneumonia { background:#fef3c7; color:#b45309; }
+  .diag-covid   { background:#fee2e2; color:#b91c1c; }
+  .diag-unknown { background:var(--color-surface-2); color:var(--color-text-muted); }
+
+  .confidence-bar-wrap { background:var(--color-surface-2); border-radius:50px; height:12px; overflow:hidden; }
+  .confidence-bar { height:100%; border-radius:50px; transition: width 1.2s cubic-bezier(0.4,0,0.2,1); }
+
+  .class-meter { margin-bottom:14px; }
+  .class-label { font-size:0.87rem; font-weight:600; color:var(--color-text-main); margin-bottom:4px; display:flex; justify-content:space-between; }
+  .class-track { background:var(--color-surface-2); border-radius:50px; height:8px; overflow:hidden; }
+  .class-fill { height:100%; border-radius:50px; transition: width 1s ease; }
+  .fill-normal   { background: linear-gradient(90deg, #22c55e, #4ade80); }
+  .fill-pneumonia { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+  .fill-covid    { background: linear-gradient(90deg, #ef4444, #f87171); }
+  .fill-default  { background: linear-gradient(90deg, var(--color-primary), #38bdf8); }
+
+  .risk-badge {
+    display:inline-flex; align-items:center; gap:6px;
+    padding:6px 18px; border-radius:50px; font-weight:700; font-size:0.88rem;
+  }
+  .risk-low    { background:#dbeafe; color:#2563eb; }
+  .risk-medium { background:#fef9c3; color:#ca8a04; }
+  .risk-high   { background:#fee2e2; color:#dc2626; }
+  .risk-unknown { background:var(--color-surface-2); color:var(--color-text-muted); }
+
+  .advice-item {
+    display:flex; align-items:flex-start; gap:10px; padding:10px 14px;
+    border-radius:10px; background:var(--color-primary-light); margin-bottom:8px;
+    font-size:0.9rem; color:var(--color-text-main);
+  }
+  .advice-item i { color:var(--color-primary); margin-top:2px; }
+  .advice-item.warning { background:#fee2e2; }
+  .advice-item.warning i { color:#dc2626; }
+
+  .section-card { background:var(--color-card-bg); border:1px solid var(--color-border); border-radius:20px; padding:30px; box-shadow:var(--shadow-sm); }
+  .history-card {
+    border-radius:14px; padding:14px 18px; background:var(--color-card-bg);
+    border:1px solid var(--color-border); display:flex; align-items:center; gap:14px; transition:all 0.2s;
+  }
+  .history-card:hover { border-color:var(--color-primary); transform:translateX(4px); }
+  .history-icon { width:42px; height:42px; border-radius:50%; background:rgba(14,165,233,0.12);
+    display:flex; align-items:center; justify-content:center; color:var(--color-primary); font-size:1.1rem; flex-shrink:0; }
+</style>
+
+<!-- Hero -->
+<div class="xray-hero">
+  <div class="xray-bg-grid"></div>
+  <div class="container" data-aos="fade-down" style="position:relative; z-index:1;">
+    <div style="font-size:3rem; margin-bottom:14px;">🫁</div>
+    <h1 style="font-size:2.2rem; font-weight:800; margin-bottom:10px;">Chest X-Ray Analysis</h1>
+    <p style="font-size:1.05rem; opacity:0.9; max-width:560px; margin:0 auto;">
+      AI-powered CNN model detects <strong>Pneumonia</strong>, <strong>COVID-19</strong>, and <strong>Normal</strong> lungs from chest X-Ray images.
+    </p>
+  </div>
+</div>
+
+<div class="container py-5">
+  {% for msg in messages %}
+  <div class="alert alert-{% if msg.tags == 'error' %}danger{% else %}info{% endif %} alert-dismissible fade show rounded-3 mb-4" role="alert">
+    <i class="fas fa-{% if msg.tags == 'error' %}exclamation-triangle{% else %}info-circle{% endif %} me-2"></i>{{ msg }}
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  </div>
+  {% endfor %}
+
+  <div class="row g-4">
+    <!-- Upload Panel -->
+    <div class="col-lg-5">
+      <div class="section-card" data-aos="fade-right">
+        <h5 style="font-weight:700; margin-bottom:20px;"><i class="fas fa-x-ray me-2 text-primary"></i>Upload X-Ray Image</h5>
+        <form method="POST" enctype="multipart/form-data" id="xrayForm">
+          {% csrf_token %}
+          <div class="upload-zone" id="dropZone">
+            <input type="file" name="xray_file" id="xrayInput" accept=".jpg,.jpeg,.png,.bmp,.webp" required>
+            <div style="font-size:3rem; color:var(--color-primary); margin-bottom:14px;"><i class="fas fa-lungs"></i></div>
+            <h6 style="font-weight:600; margin-bottom:6px;">Upload Chest X-Ray</h6>
+            <p style="font-size:0.85rem; color:var(--color-text-muted); margin:0;">Drag & Drop or Click · JPEG, PNG supported</p>
+          </div>
+
+          <div id="previewBox" style="display:none; margin-top:18px; text-align:center;">
+            <div class="xray-preview-wrap">
+              <img id="previewImg" class="preview-img" alt="X-Ray Preview">
+              <div class="xray-overlay">X-RAY SCAN</div>
+            </div>
+            <p id="fileName" style="font-size:0.82rem; margin-top:8px; color:var(--color-text-muted);"></p>
+          </div>
+
+          <button type="submit" class="btn-premium w-100 mt-4 justify-content-center" style="padding:14px;" id="analyzeBtn">
+            <i class="fas fa-search me-2"></i> Run X-Ray Analysis
+          </button>
+        </form>
+
+        <!-- Info Tags -->
+        <div class="mt-4">
+          <p style="font-size:0.82rem; font-weight:600; color:var(--color-text-muted); margin-bottom:10px;">DETECTS:</p>
+          <div class="d-flex gap-2 flex-wrap">
+            <span style="background:#dcfce7; color:#16a34a; padding:5px 14px; border-radius:20px; font-size:0.82rem; font-weight:700;">✅ Normal</span>
+            <span style="background:#fef3c7; color:#b45309; padding:5px 14px; border-radius:20px; font-size:0.82rem; font-weight:700;">⚠️ Pneumonia</span>
+            <span style="background:#fee2e2; color:#b91c1c; padding:5px 14px; border-radius:20px; font-size:0.82rem; font-weight:700;">🔴 COVID-19</span>
+          </div>
+        </div>
+
+        <div class="mt-4 p-3" style="background:var(--color-surface-2); border-radius:12px; border-left:3px solid var(--color-primary);">
+          <p style="font-size:0.82rem; margin:0; color:var(--color-text-muted);">
+            <i class="fas fa-info-circle me-1"></i> For best results, upload a clear frontal chest X-Ray (PA or AP view). Lateral views may affect accuracy.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Result Panel -->
+    <div class="col-lg-7">
+      {% if result %}
+        {% if result.success %}
+        <div class="result-card" data-aos="fade-left">
+          <!-- Header -->
+          <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+            <div>
+              <h4 style="font-weight:800; margin:0;"><i class="fas fa-radiation me-2" style="color:var(--color-primary)"></i>X-Ray Report</h4>
+              <small style="color:var(--color-text-muted);">{{ result.model_type }}</small>
+            </div>
+            {% with rl=result.risk_level|lower %}
+            <span class="risk-badge risk-{{ rl }}">
+              <i class="fas fa-{% if rl == 'high' %}biohazard{% elif rl == 'medium' %}exclamation-circle{% else %}check-shield{% endif %}"></i>
+              {{ result.risk_level }} Risk
+            </span>
+            {% endwith %}
+          </div>
+
+          <!-- Diagnosis -->
+          <div class="mb-4 text-center p-4" style="background:var(--color-surface-2); border-radius:16px;">
+            {% with pc=result.predicted_class %}
+            <span class="diagnosis-badge {% if pc == 'Normal' %}diag-normal{% elif pc == 'Pneumonia' %}diag-pneumonia{% elif pc == 'COVID-19' %}diag-covid{% else %}diag-unknown{% endif %}">
+              {% if pc == 'Normal' %}<i class="fas fa-check-circle"></i>
+              {% elif pc == 'Pneumonia' %}<i class="fas fa-lungs-virus"></i>
+              {% elif pc == 'COVID-19' %}<i class="fas fa-biohazard"></i>
+              {% else %}<i class="fas fa-question-circle"></i>{% endif %}
+              {{ pc }}
+            </span>
+            {% endwith %}
+            <div style="font-size:0.88rem; color:var(--color-text-muted); margin-top:10px;">Primary Diagnosis</div>
+            <!-- Confidence -->
+            <div class="mt-3" style="max-width:340px; margin: 0 auto;">
+              <div class="d-flex justify-content-between mb-1">
+                <small style="font-weight:600;">Confidence Score</small>
+                <small style="font-weight:800; color:var(--color-primary);">{{ result.confidence }}%</small>
+              </div>
+              <div class="confidence-bar-wrap">
+                <div class="confidence-bar" id="mainConfBar" style="width:0%; background:linear-gradient(90deg, #0ea5e9, #22c55e);"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Class Meters -->
+          <h6 style="font-weight:700; margin-bottom:14px;"><i class="fas fa-chart-bar me-2 text-primary"></i>Probability per Class</h6>
+          {% for cls, pct in result.class_scores.items %}
+          <div class="class-meter">
+            <div class="class-label">
+              <span>{{ cls }}</span><span>{{ pct }}%</span>
+            </div>
+            <div class="class-track">
+              <div class="class-fill {% if cls == 'Normal' %}fill-normal{% elif cls == 'Pneumonia' %}fill-pneumonia{% elif cls == 'COVID-19' %}fill-covid{% else %}fill-default{% endif %}" style="width:{{ pct }}%;"></div>
+            </div>
+          </div>
+          {% endfor %}
+
+          <!-- Advice -->
+          {% if result.advice %}
+          <h6 style="font-weight:700; margin:20px 0 12px;"><i class="fas fa-notes-medical me-2 text-primary"></i>Medical Recommendations</h6>
+          {% for tip in result.advice %}
+          <div class="advice-item {% if '⚠️' in tip or 'immediate' in tip|lower or 'urgent' in tip|lower %}warning{% endif %}">
+            <i class="fas fa-{% if '⚠️' in tip or 'immediate' in tip|lower %}exclamation-triangle{% else %}check-circle{% endif %}"></i>
+            <span>{{ tip }}</span>
+          </div>
+          {% endfor %}
+          {% endif %}
+
+          <div class="mt-4 p-3 d-flex align-items-center gap-3" style="background:var(--color-surface-2); border-radius:12px;">
+            <i class="fas fa-user-md" style="color:var(--color-primary); font-size:1.4rem;"></i>
+            <p style="margin:0; font-size:0.85rem; color:var(--color-text-muted);">Always confirm AI results with a certified radiologist. This tool assists screening, not diagnosis.</p>
+          </div>
+        </div>
+        {% else %}
+        <div class="result-card">
+          <div style="text-align:center; padding:30px;">
+            <div style="font-size:3rem; margin-bottom:14px;">⚠️</div>
+            <h5 style="color:#dc2626; font-weight:700;">Analysis Failed</h5>
+            <p style="color:var(--color-text-muted);">{{ result.error }}</p>
+            <a href="/XRay_Recognition/" class="btn-premium"><i class="fas fa-redo me-2"></i>Try Again</a>
+          </div>
+        </div>
+        {% endif %}
+      {% else %}
+      <div class="section-card d-flex flex-column align-items-center justify-content-center" style="min-height:400px; text-align:center;" data-aos="fade-left">
+        <div style="font-size:5rem; opacity:0.2; margin-bottom:20px;">🫁</div>
+        <h5 style="font-weight:700; color:var(--color-text-muted);">X-Ray Report will appear here</h5>
+        <p style="color:var(--color-text-muted); font-size:0.9rem; max-width:320px;">Upload a chest X-Ray image and run the analysis to get instant AI predictions.</p>
+        <div class="mt-4 d-flex flex-column gap-2" style="width:100%; max-width:280px;">
+          <div style="display:flex; align-items:center; gap:10px; color:var(--color-text-muted); font-size:0.88rem;">
+            <i class="fas fa-check-circle" style="color:#22c55e;"></i> <span>Normal Lungs Detection</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:10px; color:var(--color-text-muted); font-size:0.88rem;">
+            <i class="fas fa-lungs-virus" style="color:#f59e0b;"></i> <span>Pneumonia Screening</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:10px; color:var(--color-text-muted); font-size:0.88rem;">
+            <i class="fas fa-biohazard" style="color:#ef4444;"></i> <span>COVID-19 Indicators</span>
+          </div>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Medical Image CTA -->
+  <div class="mt-4 p-4 d-flex align-items-center justify-content-between flex-wrap gap-3 section-card" data-aos="fade-up">
+    <div>
+      <h6 style="font-weight:700; margin:0;"><i class="fas fa-camera-retro me-2 text-primary"></i>General Medical Image Recognition</h6>
+      <p style="margin:4px 0 0; color:var(--color-text-muted); font-size:0.9rem;">Detect skin conditions like Melanoma, Eczema, Psoriasis from photos.</p>
+    </div>
+    <a href="/Image_Recognition/" class="btn-premium-outline"><i class="fas fa-microscope me-2"></i>Open Image Analyzer</a>
+  </div>
+
+  <!-- History -->
+  {% if history %}
+  <div class="mt-5" data-aos="fade-up">
+    <h5 style="font-weight:700; margin-bottom:20px;"><i class="fas fa-history me-2 text-primary"></i>Recent X-Ray Analyses</h5>
+    <div style="display:flex; flex-direction:column; gap:10px;">
+      {% for h in history %}
+      <div class="history-card">
+        <div class="history-icon"><i class="fas fa-lungs"></i></div>
+        <div style="flex:1;">
+          <div style="font-weight:700; font-size:0.95rem;">{{ h.PredictedClass }}</div>
+          <div style="font-size:0.8rem; color:var(--color-text-muted);">Confidence: {{ h.Confidence }}% · {{ h.Timestamp|date:"d M Y, g:i A" }}</div>
+        </div>
+        {% with rl=h.RiskLevel|lower %}
+        <span class="risk-badge risk-{{ rl }}" style="font-size:0.75rem;">{{ h.RiskLevel }} Risk</span>
+        {% endwith %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+<script>
+  const input = document.getElementById('xrayInput');
+  const preview = document.getElementById('previewBox');
+  const previewImg = document.getElementById('previewImg');
+  const fileName = document.getElementById('fileName');
+  const dropZone = document.getElementById('dropZone');
+
+  input.addEventListener('change', function () {
+    if (this.files && this.files[0]) {
+      const reader = new FileReader();
+      reader.onload = e => {
+        previewImg.src = e.target.result;
+        previewImg.style.filter = 'brightness(1.1) contrast(1.2) grayscale(0.2)';
+      };
+      reader.readAsDataURL(this.files[0]);
+      fileName.textContent = this.files[0].name;
+      preview.style.display = 'block';
+    }
+  });
+
+  ['dragover','dragenter'].forEach(evt => dropZone.addEventListener(evt, e => { e.preventDefault(); dropZone.classList.add('dragover'); }));
+  ['dragleave','drop'].forEach(evt => dropZone.addEventListener(evt, e => { e.preventDefault(); dropZone.classList.remove('dragover'); }));
+  dropZone.addEventListener('drop', function (e) {
+    const file = e.dataTransfer.files[0];
+    if (file) { input.files = e.dataTransfer.files; input.dispatchEvent(new Event('change')); }
+  });
+
+  // Animate confidence bar
+  const mainBar = document.getElementById('mainConfBar');
+  if (mainBar) setTimeout(() => mainBar.style.width = '{{ result.confidence|default:0 }}%', 400);
+
+  document.getElementById('xrayForm').addEventListener('submit', function () {
+    const btn = document.getElementById('analyzeBtn');
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i> Analyzing X-Ray...';
+    btn.disabled = true;
+  });
+</script>
+{% endblock %}

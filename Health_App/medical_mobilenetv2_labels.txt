@@ -1,0 +1,15 @@
+0,Acne
+1,Bacterial Infection
+2,Eczema
+3,Lupus
+4,Melanoma
+5,Normal Skin
+6,Psoriasis
+7,Rash - Allergy
+8,Ringworm
+9,Systemic Signs
+10,Unknown Condition
+11,Vascular Tumors
+12,Vasculitis
+13,Viral Infection
+14,Warts

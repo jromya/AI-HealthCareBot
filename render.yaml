@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: ai-healthcare-bot
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    envVars:
+      - key: DJANGO_SECRET_KEY
+        generateValue: true        # Render auto-generates a secure key!
+      - key: DJANGO_DEBUG
+        value: "False"
+      - key: DJANGO_ALLOWED_HOSTS
+        value: "*.onrender.com"
+      - key: MONGODB_URI
+        sync: false                # You will fill this in on the dashboard
+      - key: GOOGLE_PLACES_API_KEY
+        sync: false
+    disk:
+      name: media
+      mountPath: /app/media
+      sizeGB: 1                    # 1GB for uploaded images (free)

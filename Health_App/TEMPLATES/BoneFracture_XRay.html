@@ -1,0 +1,393 @@
+{% extends "Base.html" %}
+{% block content %}
+<style>
+  .fracture-hero {
+    background: linear-gradient(135deg, #1e3a5f 0%, #0f172a 50%, #1a1a2e 100%);
+    padding: 60px 0 40px;
+    text-align: center;
+    color: white;
+    position: relative;
+    overflow: hidden;
+  }
+  .fracture-hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M0 0h40v40H0V0zm40 40h40v40H40V40z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    pointer-events: none;
+  }
+  .bone-tag {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(255,255,255,0.12); color: #93c5fd;
+    padding: 5px 14px; border-radius: 20px; font-size: 0.78rem;
+    font-weight: 700; letter-spacing: 0.5px; margin-bottom: 14px;
+  }
+
+  .upload-zone {
+    border: 2px dashed #3b82f6;
+    border-radius: 20px; padding: 50px 30px;
+    text-align: center; cursor: pointer;
+    background: rgba(59,130,246,0.06);
+    transition: all 0.3s ease; position: relative;
+  }
+  .upload-zone:hover, .upload-zone.dragover {
+    border-color: #60a5fa;
+    background: rgba(59,130,246,0.12);
+    transform: scale(1.01);
+  }
+  .upload-zone input[type="file"] {
+    position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%;
+  }
+  .upload-icon { font-size: 3.5rem; color: #3b82f6; margin-bottom: 15px; }
+  .preview-img {
+    max-width: 100%; max-height: 280px; border-radius: 16px;
+    object-fit: contain; border: 2px solid rgba(59,130,246,0.3);
+    box-shadow: 0 8px 32px rgba(59,130,246,0.15);
+  }
+  .section-card {
+    background: var(--color-card-bg); border: 1px solid var(--color-border);
+    border-radius: 20px; padding: 30px; box-shadow: var(--shadow-sm);
+  }
+  .result-card {
+    border-radius: 20px;
+    background: var(--color-card-bg);
+    border: 1px solid var(--color-border);
+    box-shadow: var(--shadow-lg);
+    padding: 28px;
+    animation: slideIn 0.5s ease;
+  }
+  @keyframes slideIn { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+
+  /* Severity badge */
+  .severity-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 8px 20px; border-radius: 50px; font-weight: 800; font-size: 0.9rem;
+    letter-spacing: 0.3px;
+  }
+  .sev-high   { background: #fee2e2; color: #dc2626; border: 2px solid #fca5a5; }
+  .sev-medium { background: #fef9c3; color: #ca8a04; border: 2px solid #fde047; }
+  .sev-low    { background: #dcfce7; color: #16a34a; border: 2px solid #86efac; }
+
+  /* Confidence bar */
+  .conf-bar-wrap { background: var(--color-surface-2); border-radius: 50px; height: 12px; overflow: hidden; }
+  .conf-bar { height: 100%; border-radius: 50px; transition: width 1.2s cubic-bezier(0.4,0,0.2,1); }
+
+  /* Class probability bars */
+  .cls-row { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .cls-label { min-width: 185px; font-size: 0.85rem; font-weight: 600; color: var(--color-text-muted); }
+  .cls-bar-wrap { flex: 1; background: var(--color-surface-2); border-radius: 50px; height: 8px; overflow: hidden; }
+  .cls-bar { height: 100%; border-radius: 50px; }
+  .cls-frac    { background: linear-gradient(90deg, #dc2626, #f97316); }
+  .cls-poss    { background: linear-gradient(90deg, #ca8a04, #eab308); }
+  .cls-normal  { background: linear-gradient(90deg, #16a34a, #22c55e); }
+  .cls-pct { min-width: 45px; text-align: right; font-weight: 700; font-size: 0.85rem; color: var(--color-text-main); }
+
+  /* Feature chips */
+  .feat-chip {
+    background: var(--color-surface-2); border: 1px solid var(--color-border);
+    border-radius: 12px; padding: 12px 16px; text-align: center;
+    flex: 1; min-width: 90px;
+  }
+  .feat-chip .feat-val { font-size: 1.4rem; font-weight: 800; color: #3b82f6; }
+  .feat-chip .feat-lbl { font-size: 0.72rem; color: var(--color-text-muted); font-weight: 500; margin-top: 2px; }
+
+  /* Advice items */
+  .advice-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 10px 14px; border-radius: 10px;
+    background: rgba(59,130,246,0.07);
+    margin-bottom: 8px; font-size: 0.9rem; color: var(--color-text-main);
+  }
+  .advice-item i { color: #3b82f6; margin-top: 2px; flex-shrink: 0; }
+  .advice-item.urgent { background: rgba(220,38,38,0.08); }
+  .advice-item.urgent i { color: #dc2626; }
+
+  /* History */
+  .history-card {
+    border-radius: 14px; padding: 14px 18px;
+    background: var(--color-card-bg); border: 1px solid var(--color-border);
+    display: flex; align-items: center; gap: 14px; transition: all 0.2s;
+  }
+  .history-card:hover { border-color: #3b82f6; transform: translateX(4px); }
+  .history-icon { width: 42px; height: 42px; border-radius: 50%;
+    background: rgba(59,130,246,0.12); display: flex; align-items: center;
+    justify-content: center; flex-shrink: 0; color: #3b82f6; font-size: 1.1rem; }
+
+  /* Risk badge */
+  .risk-badge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 14px; border-radius: 50px; font-weight: 700; font-size: 0.82rem; }
+  .risk-high   { background: #fee2e2; color: #dc2626; }
+  .risk-medium { background: #fef9c3; color: #ca8a04; }
+  .risk-low    { background: #dcfce7; color: #16a34a; }
+</style>
+
+<!-- Hero -->
+<div class="fracture-hero">
+  <div class="container" data-aos="fade-down">
+    <div style="font-size: 3rem; margin-bottom: 14px;">🦴</div>
+    <div class="bone-tag"><i class="fas fa-radiation"></i> Orthopedic Radiology AI</div>
+    <h1 style="font-size: 2.3rem; font-weight: 800; margin-bottom: 12px;">Bone Fracture Detection</h1>
+    <p style="font-size: 1.05rem; opacity: 0.85; max-width: 580px; margin: 0 auto; line-height: 1.6;">
+      Upload a bone X-Ray image for instant AI-powered fracture analysis — detecting confirmed fractures, possible hairline cracks, and normal bone structure.
+    </p>
+    <div class="d-flex gap-3 justify-content-center mt-4 flex-wrap">
+      <span style="background:rgba(255,255,255,0.1); color:#bfdbfe; padding:5px 14px; border-radius:20px; font-size:0.8rem; font-weight:600;">🦴 Wrist / Arm</span>
+      <span style="background:rgba(255,255,255,0.1); color:#bfdbfe; padding:5px 14px; border-radius:20px; font-size:0.8rem; font-weight:600;">🦵 Leg / Ankle</span>
+      <span style="background:rgba(255,255,255,0.1); color:#bfdbfe; padding:5px 14px; border-radius:20px; font-size:0.8rem; font-weight:600;">🦴 Hip / Spine</span>
+      <span style="background:rgba(255,255,255,0.1); color:#bfdbfe; padding:5px 14px; border-radius:20px; font-size:0.8rem; font-weight:600;">💪 Shoulder</span>
+    </div>
+  </div>
+</div>
+
+<div class="container py-5">
+  <!-- Messages -->
+  {% for msg in messages %}
+  <div class="alert alert-{% if msg.tags == 'error' %}danger{% else %}info{% endif %} alert-dismissible fade show rounded-3 mb-4" role="alert">
+    <i class="fas fa-{% if msg.tags == 'error' %}exclamation-triangle{% else %}info-circle{% endif %} me-2"></i>{{ msg }}
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  </div>
+  {% endfor %}
+
+  <div class="row g-4">
+    <!-- Upload Panel -->
+    <div class="col-lg-5">
+      <div class="section-card" data-aos="fade-right">
+        <h5 style="font-weight: 700; margin-bottom: 20px;"><i class="fas fa-upload me-2" style="color:#3b82f6;"></i>Upload Bone X-Ray</h5>
+        <form method="POST" enctype="multipart/form-data" id="boneForm">
+          {% csrf_token %}
+          <div class="upload-zone" id="dropZone">
+            <input type="file" name="xray_file" id="xrayInput" accept=".jpg,.jpeg,.png,.bmp,.webp" required>
+            <div class="upload-icon"><i class="fas fa-x-ray"></i></div>
+            <h6 style="font-weight: 600; margin-bottom: 6px;">Drag & Drop or Click to Upload</h6>
+            <p style="font-size: 0.85rem; color: var(--color-text-muted); margin: 0;">JPEG, PNG, BMP, WebP supported</p>
+          </div>
+          <!-- Preview -->
+          <div id="previewBox" style="display:none; margin-top:18px; text-align:center;">
+            <img id="previewImg" class="preview-img" alt="X-Ray Preview">
+            <p id="fileName" style="font-size:0.82rem; margin-top:8px; color:var(--color-text-muted);"></p>
+          </div>
+          <button type="submit" id="analyzeBtn"
+            style="width:100%; margin-top:18px; padding:14px; background:linear-gradient(135deg,#1e3a5f,#3b82f6); color:white; border:none; border-radius:14px; font-weight:700; font-size:1rem; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:10px; transition:all 0.2s;"
+            onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 8px 24px rgba(59,130,246,0.35)'"
+            onmouseout="this.style.transform=''; this.style.boxShadow=''">
+            <i class="fas fa-search"></i> Detect Fracture
+          </button>
+        </form>
+
+        <!-- Bone Types Info -->
+        <div class="mt-4 p-3" style="background:rgba(59,130,246,0.07); border-radius:14px; border:1px solid rgba(59,130,246,0.15);">
+          <p style="font-size:0.82rem; margin:0 0 8px; font-weight:700; color:#3b82f6;"><i class="fas fa-bone me-1"></i> Detectable Fracture Types</p>
+          <div class="d-flex flex-wrap gap-2">
+            <span style="background:rgba(30,58,95,0.12); color:#1e3a5f; padding:3px 10px; border-radius:20px; font-size:0.75rem; font-weight:600;">Transverse</span>
+            <span style="background:rgba(30,58,95,0.12); color:#1e3a5f; padding:3px 10px; border-radius:20px; font-size:0.75rem; font-weight:600;">Oblique</span>
+            <span style="background:rgba(30,58,95,0.12); color:#1e3a5f; padding:3px 10px; border-radius:20px; font-size:0.75rem; font-weight:600;">Comminuted</span>
+            <span style="background:rgba(30,58,95,0.12); color:#1e3a5f; padding:3px 10px; border-radius:20px; font-size:0.75rem; font-weight:600;">Spiral</span>
+            <span style="background:rgba(30,58,95,0.12); color:#1e3a5f; padding:3px 10px; border-radius:20px; font-size:0.75rem; font-weight:600;">Hairline</span>
+            <span style="background:rgba(30,58,95,0.12); color:#1e3a5f; padding:3px 10px; border-radius:20px; font-size:0.75rem; font-weight:600;">Stress</span>
+            <span style="background:rgba(30,58,95,0.12); color:#1e3a5f; padding:3px 10px; border-radius:20px; font-size:0.75rem; font-weight:600;">Greenstick</span>
+            <span style="background:rgba(30,58,95,0.12); color:#1e3a5f; padding:3px 10px; border-radius:20px; font-size:0.75rem; font-weight:600;">Avulsion</span>
+          </div>
+          <!-- Hardcoded since Django doesn't support split filter -->
+          <p style="font-size:0.78rem; margin-top:8px 0 0; color:var(--color-text-muted);">
+            <i class="fas fa-shield-alt me-1"></i> For educational use only. Always confirm with a radiologist.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Result Panel -->
+    <div class="col-lg-7">
+      {% if result %}
+        {% if result.success %}
+        <div class="result-card" data-aos="fade-left">
+          <!-- Header -->
+          <div class="d-flex align-items-start justify-content-between mb-4 flex-wrap gap-3">
+            <div>
+              <h4 style="font-weight: 800; margin: 0;"><i class="fas fa-diagnoses me-2" style="color:#3b82f6;"></i>Fracture Analysis Result</h4>
+              <small style="color: var(--color-text-muted);">{{ result.model_type }}</small>
+            </div>
+            {% with rl=result.risk_level|lower %}
+            <span class="risk-badge risk-{{ rl }}">
+              <i class="fas fa-{% if rl == 'high' %}exclamation-triangle{% elif rl == 'medium' %}exclamation-circle{% else %}check-circle{% endif %}"></i>
+              {{ result.risk_level }} Risk
+            </span>
+            {% endwith %}
+          </div>
+
+          <!-- Main Diagnosis Box -->
+          <div class="mb-4 p-4" style="{% if result.risk_level == 'High' %}background:rgba(220,38,38,0.06); border:1.5px solid rgba(220,38,38,0.2);{% elif result.risk_level == 'Medium' %}background:rgba(202,138,4,0.06); border:1.5px solid rgba(202,138,4,0.2);{% else %}background:rgba(22,163,74,0.06); border:1.5px solid rgba(22,163,74,0.2);{% endif %} border-radius:16px; text-align:center;">
+            <div style="font-size:2.5rem; margin-bottom:6px;">
+              {% if result.risk_level == 'High' %}💔{% elif result.risk_level == 'Medium' %}⚠️{% else %}✅{% endif %}
+            </div>
+            <div style="font-size:1.8rem; font-weight:800; {% if result.risk_level == 'High' %}color:#dc2626;{% elif result.risk_level == 'Medium' %}color:#ca8a04;{% else %}color:#16a34a;{% endif %}">
+              {{ result.predicted_class }}
+            </div>
+            <div style="font-size:0.88rem; color:var(--color-text-muted); margin-top:4px;">{{ result.severity }}</div>
+            <!-- Confidence Bar -->
+            <div class="mt-3 px-2">
+              <div class="d-flex justify-content-between mb-1">
+                <small style="font-weight:600; color:var(--color-text-main);">Detection Confidence</small>
+                <small style="font-weight:800; color:#3b82f6;">{{ result.confidence }}%</small>
+              </div>
+              <div class="conf-bar-wrap">
+                <div class="conf-bar" id="mainConfBar" style="width:0; background: {% if result.risk_level == 'High' %}linear-gradient(90deg,#dc2626,#f97316){% elif result.risk_level == 'Medium' %}linear-gradient(90deg,#ca8a04,#eab308){% else %}linear-gradient(90deg,#16a34a,#22c55e){% endif %};"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Radiological Feature Metrics -->
+          {% if result.features %}
+          <h6 style="font-weight: 700; margin-bottom: 12px;"><i class="fas fa-sliders-h me-2" style="color:#3b82f6;"></i>Radiological Feature Metrics</h6>
+          <div class="d-flex gap-2 flex-wrap mb-4">
+            <div class="feat-chip">
+              <div class="feat-val">{{ result.features.brightness|floatformat:0 }}</div>
+              <div class="feat-lbl">Brightness</div>
+            </div>
+            <div class="feat-chip">
+              <div class="feat-val">{{ result.features.contrast|floatformat:0 }}</div>
+              <div class="feat-lbl">Contrast</div>
+            </div>
+            <div class="feat-chip">
+              <div class="feat-val">{{ result.features.edge_integrity|floatformat:0 }}</div>
+              <div class="feat-lbl">Edge Integrity</div>
+            </div>
+            <div class="feat-chip">
+              <div class="feat-val">{{ result.features.density_variance|floatformat:1 }}</div>
+              <div class="feat-lbl">Density Var.</div>
+            </div>
+          </div>
+          {% endif %}
+
+          <!-- Class Probabilities -->
+          <h6 style="font-weight: 700; margin-bottom: 14px;"><i class="fas fa-chart-bar me-2" style="color:#3b82f6;"></i>Fracture Probability Analysis</h6>
+          {% for cls, pct in result.class_scores.items %}
+          <div class="cls-row">
+            <span class="cls-label">{{ cls }}</span>
+            <div class="cls-bar-wrap">
+              <div class="cls-bar {% if 'Fracture Detected' in cls %}cls-frac{% elif 'Possible' in cls %}cls-poss{% else %}cls-normal{% endif %}" style="width:{{ pct }}%;"></div>
+            </div>
+            <span class="cls-pct">{{ pct }}%</span>
+          </div>
+          {% endfor %}
+
+          <!-- Clinical Advice -->
+          {% if result.advice %}
+          <h6 style="font-weight: 700; margin: 20px 0 12px;"><i class="fas fa-first-aid me-2" style="color:#3b82f6;"></i>Orthopaedic Advice</h6>
+          {% for tip in result.advice %}
+          <div class="advice-item {% if result.risk_level == 'High' %}urgent{% endif %}">
+            <i class="fas fa-{% if result.risk_level == 'High' %}exclamation-triangle{% else %}check-circle{% endif %}"></i>
+            <span>{{ tip }}</span>
+          </div>
+          {% endfor %}
+          {% endif %}
+        </div>
+        {% else %}
+        <div class="result-card">
+          <div style="text-align:center; padding:30px;">
+            <div style="font-size:3rem; margin-bottom:14px;">⚠️</div>
+            <h5 style="color:#dc2626; font-weight:700;">Analysis Failed</h5>
+            <p style="color:var(--color-text-muted);">{{ result.error }}</p>
+            <a href="/Bone_Fracture_XRay/" style="display:inline-flex; align-items:center; gap:8px; background:#3b82f6; color:white; padding:10px 22px; border-radius:12px; text-decoration:none; font-weight:700;">
+              <i class="fas fa-redo"></i> Try Again
+            </a>
+          </div>
+        </div>
+        {% endif %}
+      {% else %}
+      <!-- Placeholder -->
+      <div class="section-card d-flex flex-column align-items-center justify-content-center" style="min-height:400px; text-align:center;" data-aos="fade-left">
+        <div style="font-size:5rem; opacity:0.25; margin-bottom:18px;">🦴</div>
+        <h5 style="font-weight: 700; color: var(--color-text-muted);">Fracture Analysis Results</h5>
+        <p style="color:var(--color-text-muted); font-size:0.9rem; max-width:320px; line-height:1.6;">Upload a bone X-Ray and click <strong>Detect Fracture</strong> to begin AI-powered radiological analysis.</p>
+        <div class="mt-4 d-flex gap-2 flex-wrap justify-content-center">
+          <span style="background:rgba(220,38,38,0.1); color:#dc2626; padding:5px 14px; border-radius:20px; font-size:0.8rem; font-weight:600;">🔴 Fracture Detected</span>
+          <span style="background:rgba(202,138,4,0.1); color:#ca8a04; padding:5px 14px; border-radius:20px; font-size:0.8rem; font-weight:600;">🟡 Possible Fracture</span>
+          <span style="background:rgba(22,163,74,0.1); color:#16a34a; padding:5px 14px; border-radius:20px; font-size:0.8rem; font-weight:600;">🟢 No Fracture</span>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- CTA Links to other X-Ray tools -->
+  <div class="row g-3 mt-3">
+    <div class="col-md-6">
+      <a href="/XRay_Recognition/" class="d-flex align-items-center gap-3 p-4 section-card text-decoration-none" style="border-color:rgba(14,165,233,0.2); transition:all 0.2s;" onmouseover="this.style.borderColor='#0ea5e9'" onmouseout="this.style.borderColor='rgba(14,165,233,0.2)'">
+        <div style="width:48px; height:48px; border-radius:14px; background:rgba(14,165,233,0.12); display:flex; align-items:center; justify-content:center; font-size:1.4rem; flex-shrink:0;">🫁</div>
+        <div>
+          <div style="font-weight:700; font-size:0.95rem;">Chest X-Ray Analysis</div>
+          <div style="font-size:0.82rem; color:var(--color-text-muted);">Detect Pneumonia & COVID-19</div>
+        </div>
+        <i class="fas fa-arrow-right ms-auto" style="color:#0ea5e9;"></i>
+      </a>
+    </div>
+    <div class="col-md-6">
+      <a href="/Image_Recognition/" class="d-flex align-items-center gap-3 p-4 section-card text-decoration-none" style="border-color:rgba(34,197,94,0.2); transition:all 0.2s;" onmouseover="this.style.borderColor='#22c55e'" onmouseout="this.style.borderColor='rgba(34,197,94,0.2)'">
+        <div style="width:48px; height:48px; border-radius:14px; background:rgba(34,197,94,0.12); display:flex; align-items:center; justify-content:center; font-size:1.4rem; flex-shrink:0;">🔬</div>
+        <div>
+          <div style="font-weight:700; font-size:0.95rem;">Medical Image Analysis</div>
+          <div style="font-size:0.82rem; color:var(--color-text-muted);">Skin conditions & disease detection</div>
+        </div>
+        <i class="fas fa-arrow-right ms-auto" style="color:#22c55e;"></i>
+      </a>
+    </div>
+  </div>
+
+  <!-- History -->
+  {% if history %}
+  <div class="mt-5" data-aos="fade-up">
+    <h5 style="font-weight:700; margin-bottom:20px;"><i class="fas fa-history me-2" style="color:#3b82f6;"></i>Recent Fracture Analyses</h5>
+    <div style="display:flex; flex-direction:column; gap:10px;">
+      {% for h in history %}
+      <div class="history-card">
+        <div class="history-icon"><i class="fas fa-bone"></i></div>
+        <div style="flex:1;">
+          <div style="font-weight:700; font-size:0.95rem;">{{ h.PredictedClass }}</div>
+          <div style="font-size:0.8rem; color:var(--color-text-muted);">Confidence: {{ h.Confidence }}% · {{ h.Timestamp|date:"d M Y, g:i A" }}</div>
+        </div>
+        {% with rl=h.RiskLevel|lower %}
+        <span class="risk-badge risk-{{ rl }}" style="font-size:0.75rem;">{{ h.RiskLevel }} Risk</span>
+        {% endwith %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+<script>
+  const input    = document.getElementById('xrayInput');
+  const preview  = document.getElementById('previewBox');
+  const previewImg = document.getElementById('previewImg');
+  const fileName = document.getElementById('fileName');
+  const dropZone = document.getElementById('dropZone');
+
+  input.addEventListener('change', function () {
+    if (this.files && this.files[0]) {
+      const reader = new FileReader();
+      reader.onload = e => { previewImg.src = e.target.result; };
+      reader.readAsDataURL(this.files[0]);
+      fileName.textContent = this.files[0].name;
+      preview.style.display = 'block';
+    }
+  });
+
+  ['dragover','dragenter'].forEach(e => dropZone.addEventListener(e, ev => { ev.preventDefault(); dropZone.classList.add('dragover'); }));
+  ['dragleave','drop'].forEach(e => dropZone.addEventListener(e, ev => { ev.preventDefault(); dropZone.classList.remove('dragover'); }));
+  dropZone.addEventListener('drop', function (e) {
+    const file = e.dataTransfer.files[0];
+    if (file) { input.files = e.dataTransfer.files; input.dispatchEvent(new Event('change')); }
+  });
+
+  // Animate confidence bar
+  window.addEventListener('load', () => {
+    const bar = document.getElementById('mainConfBar');
+    if (bar) setTimeout(() => bar.style.width = '{{ result.confidence|default:0 }}%', 400);
+  });
+
+  // Loading state
+  document.getElementById('boneForm').addEventListener('submit', function () {
+    const btn = document.getElementById('analyzeBtn');
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Analyzing X-Ray...';
+    btn.disabled = true;
+  });
+</script>
+{% endblock %}

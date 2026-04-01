@@ -1,0 +1,94 @@
+{% extends 'Base.html' %}
+{% block content %}
+{% if messages %}
+    {% for message in messages %}
+        {% if message.tags %}<script>alert("{{ message }}")</script>{% endif %}
+    {% endfor %}
+{% endif %}
+
+<style>
+.form-container { max-width: 650px; margin: 30px auto; position: relative; z-index: 1; }
+
+.form-card {
+    background: rgba(255,255,255,0.15);
+    backdrop-filter: blur(25px);
+    border-radius: 20px;
+    padding: 35px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.12);
+    border: 1px solid rgba(255,255,255,0.3);
+}
+
+.form-card h2 {
+    font-weight: 700;
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.form-control {
+    border-radius: 12px;
+    padding: 12px 16px;
+    border: 2px solid rgba(245,158,11,0.2);
+    background: rgba(255,255,255,0.3);
+}
+
+.form-control:focus {
+    border-color: #f59e0b;
+    box-shadow: 0 0 15px rgba(245,158,11,0.15);
+}
+
+.btn-save {
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    border: none;
+    color: white;
+    padding: 14px;
+    border-radius: 15px;
+    font-weight: 600;
+    width: 100%;
+    transition: all 0.3s;
+}
+
+.btn-save:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(245,158,11,0.4);
+    color: white;
+}
+</style>
+
+<div class="form-container">
+    <div class="form-card">
+        <h2><i class="fas fa-plus-circle me-2"></i>Add Medical Record</h2>
+        <p class="text-muted mb-4">Record your medical history for better diagnosis</p>
+
+        <form method="POST" action="/Add_Medical_History/">
+            {% csrf_token %}
+            <div class="mb-3">
+                <label class="form-label fw-500"><i class="fas fa-disease me-1"></i>Disease / Condition</label>
+                <input type="text" name="disease" class="form-control" placeholder="e.g., Common Cold, Flu" required>
+            </div>
+            <div class="mb-3">
+                <label class="form-label fw-500"><i class="fas fa-thermometer me-1"></i>Symptoms</label>
+                <textarea name="symptoms" class="form-control" rows="3" placeholder="Describe symptoms..." required></textarea>
+            </div>
+            <div class="mb-3">
+                <label class="form-label fw-500"><i class="fas fa-user-md me-1"></i>Doctor Consulted</label>
+                <input type="text" name="doctor_consulted" class="form-control" placeholder="Doctor's name (optional)">
+            </div>
+            <div class="mb-3">
+                <label class="form-label fw-500"><i class="fas fa-pills me-1"></i>Treatment</label>
+                <textarea name="treatment" class="form-control" rows="2" placeholder="Treatment details (optional)"></textarea>
+            </div>
+            <div class="mb-3">
+                <label class="form-label fw-500"><i class="fas fa-file-prescription me-1"></i>Prescription</label>
+                <textarea name="prescription" class="form-control" rows="2" placeholder="Medicines prescribed (optional)"></textarea>
+            </div>
+            <div class="mb-3">
+                <label class="form-label fw-500"><i class="fas fa-sticky-note me-1"></i>Notes</label>
+                <textarea name="notes" class="form-control" rows="2" placeholder="Additional notes (optional)"></textarea>
+            </div>
+            <button type="submit" class="btn btn-save"><i class="fas fa-save me-2"></i>Save Record</button>
+        </form>
+    </div>
+</div>
+
+{% endblock %}

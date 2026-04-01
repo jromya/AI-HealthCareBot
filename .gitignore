@@ -1,0 +1,43 @@
+# ── Python ───────────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.egg-info/
+*.egg
+dist/
+build/
+
+# ── Virtual environment ───────────────────────────────────────────────────────
+venv/
+.venv/
+env/
+
+# ── Environment secrets (NEVER commit) ───────────────────────────────────────
+.env
+*.env
+
+# ── Django ────────────────────────────────────────────────────────────────────
+*.sqlite3
+assets/
+media/
+
+# ── IDE ───────────────────────────────────────────────────────────────────────
+.idea/
+.vscode/
+*.iml
+
+# ── OS ────────────────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ── Training datasets (very large, not part of source code) ──────────────────
+XRay_Dataset/
+Medical_Dataset/
+Other_Diseases/
+dermnet/
+extracted_dataset.txt
+dataset\ medical.pdf
+output.txt
+
+# ── Kaggle credentials ────────────────────────────────────────────────────────
+kaggle.json

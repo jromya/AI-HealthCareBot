@@ -1,0 +1,160 @@
+{% extends 'Base.html' %}
+{% block content %}
+{% if messages %}
+    {% for message in messages %}
+        {% if message.tags %}<script>alert("{{ message }}")</script>{% endif %}
+    {% endfor %}
+{% endif %}
+
+<style>
+.med-container { max-width: 750px; margin: 30px auto; position: relative; z-index: 1; }
+
+.med-card {
+    background: rgba(255,255,255,0.15);
+    backdrop-filter: blur(25px);
+    border-radius: 20px;
+    padding: 35px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.12);
+    border: 1px solid rgba(255,255,255,0.3);
+}
+
+.med-card h2 {
+    font-weight: 700;
+    background: linear-gradient(135deg, #10b981, #059669);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.med-result {
+    background: rgba(255,255,255,0.2);
+    border-radius: 15px;
+    padding: 25px;
+    margin-top: 20px;
+    border: 1px solid rgba(255,255,255,0.3);
+    animation: fadeInUp 0.5s ease;
+}
+
+.severity-badge {
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.severity-Low { background: #d1fae5; color: #065f46; }
+.severity-Medium { background: #fef3c7; color: #92400e; }
+.severity-High { background: #fee2e2; color: #991b1b; }
+.severity-Critical { background: #ef4444; color: white; }
+.severity-Unknown { background: #e5e7eb; color: #374151; }
+
+.med-list { list-style: none; padding: 0; }
+.med-list li {
+    padding: 12px 16px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 12px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: all 0.2s;
+}
+.med-list li:hover { transform: translateX(5px); background: rgba(16,185,129,0.1); }
+
+.disease-chip {
+    display: inline-block;
+    background: rgba(16,185,129,0.1);
+    border: 1px solid rgba(16,185,129,0.3);
+    border-radius: 20px;
+    padding: 6px 16px;
+    margin: 4px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: #059669;
+}
+.disease-chip:hover { background: #10b981; color: white; }
+
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+</style>
+
+<div class="med-container">
+    <div class="med-card">
+        <h2><i class="fas fa-pills me-2"></i>Medicine Recommendation</h2>
+        <p class="text-muted mb-4">Get medicine suggestions and precautions for conditions</p>
+
+        <form method="POST" action="/Medicine_Recommendation/">
+            {% csrf_token %}
+            <div class="mb-3">
+                <label class="form-label fw-500"><i class="fas fa-search me-1"></i>Enter Disease / Condition</label>
+                <input type="text" name="disease" class="form-control" 
+                    style="border-radius:12px; border:2px solid rgba(16,185,129,0.2); background:rgba(255,255,255,0.3); padding:12px 16px;"
+                    placeholder="e.g., Flu, Common Cold, Diabetes" 
+                    value="{% if disease %}{{ disease }}{% endif %}" required>
+            </div>
+            
+            {% if past_diseases %}
+            <p class="text-muted mb-1" style="font-size:13px;">Your past conditions:</p>
+            <div class="mb-3">
+                {% for d in past_diseases %}
+                <span class="disease-chip" onclick="document.querySelector('input[name=disease]').value='{{ d }}'">{{ d }}</span>
+                {% endfor %}
+            </div>
+            {% endif %}
+            
+            <button type="submit" class="btn w-100" style="background:linear-gradient(135deg,#10b981,#059669); color:white; padding:14px; border-radius:15px; font-weight:600; border:none;">
+                <i class="fas fa-search me-2"></i>Get Recommendations
+            </button>
+        </form>
+    </div>
+
+    {% if show_result %}
+    <div class="med-result">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 style="color:#1f3a5d; margin:0;"><i class="fas fa-disease me-2"></i>{{ disease }}</h4>
+            <span class="severity-badge severity-{{ medicine_info.severity }}">{{ medicine_info.severity }} Severity</span>
+        </div>
+
+        <h5 style="color:#1f3a5d;" class="mt-3"><i class="fas fa-capsules me-2"></i>Suggested Medicines</h5>
+        <ul class="med-list">
+            {% for med in medicine_info.medicines %}
+            <li><i class="fas fa-pills" style="color:#10b981; font-size:18px;"></i> {{ med }}</li>
+            {% endfor %}
+        </ul>
+
+        <h5 style="color:#1f3a5d;" class="mt-3"><i class="fas fa-shield-alt me-2"></i>Precautions</h5>
+        <ul class="med-list">
+            {% for prec in medicine_info.precautions %}
+            <li><i class="fas fa-check-circle" style="color:#3b82f6; font-size:18px;"></i> {{ prec }}</li>
+            {% endfor %}
+        </ul>
+
+        {% if medicine_info.emergency_contacts %}
+        <h5 style="color:#1f3a5d;" class="mt-3"><i class="fas fa-phone-alt me-2"></i>Emergency Contacts</h5>
+        <div class="row g-2">
+            {% for label, number in medicine_info.emergency_contacts.items %}
+            <div class="col-md-4 col-6">
+                <div style="background:rgba(255,255,255,0.2); border-radius:12px; padding:12px; text-align:center;">
+                    <div style="font-size:20px; font-weight:700; color:#dc2626;">{{ number }}</div>
+                    <div style="font-size:12px; color:#6b7280;">{{ label }}</div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="alert alert-warning mt-3" style="border-radius:12px;">
+            <i class="fas fa-info-circle me-2"></i><strong>Disclaimer:</strong> This is for informational purposes only. Always consult a qualified doctor before taking any medication.
+        </div>
+
+        <div class="d-flex gap-2 mt-3">
+            <a href="/Book_Appointment/" class="btn btn-primary rounded-pill"><i class="fas fa-calendar-plus me-1"></i>Book Doctor</a>
+            <a href="/U_NearbyHospitals/" class="btn btn-outline-primary rounded-pill"><i class="fas fa-hospital me-1"></i>Find Hospital</a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+{% endblock %}

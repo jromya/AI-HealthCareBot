@@ -1,0 +1,133 @@
+{% extends 'Base.html'%}
+{% block content %}
+{% if messages %}
+    {% for message in messages %}
+        {% if message.tags %}<script>alert("{{ message }}")</script>{% endif %}
+    {% endfor %}
+{% endif %}
+{% load static %}
+
+<style>
+/* --- Gradient background blobs --- */
+.blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(150px);
+    opacity: 0.3;
+    animation: float 25s ease-in-out infinite;
+    z-index: 0;
+}
+.blob1 { width: 500px; height: 500px; background: linear-gradient(135deg, #3b82f6, #06b6d4); top: -10%; left: -10%; }
+.blob2 { width: 600px; height: 600px; background: linear-gradient(135deg, #00c6ff, #00ffc6); bottom: -10%; right: -10%; animation-delay: 8s; }
+
+@keyframes float {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-40px) scale(1.1); }
+}
+
+/* --- Glassmorphic containers --- */
+.container-glass {
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(20px);
+    border-radius: 20px;
+    padding: 30px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+    z-index: 1;
+    position: relative;
+}
+
+/* --- Input fields --- */
+input.form-control {
+    background: rgba(255,255,255,0.2);
+    border: 1px solid rgba(255,255,255,0.3);
+    color: #fff;
+    border-radius: 8px;
+    padding: 10px;
+}
+input.form-control:focus {
+    background: rgba(255,255,255,0.3);
+    outline: none;
+    color: #fff;
+}
+
+/* --- Labels --- */
+label.form-label {
+    color: #2b3232;
+    font-weight: 600;
+}
+
+/* --- Buttons --- */
+.btn-glass {
+    background: rgba(255,255,255,0.2);
+    color: #00ffea;
+    border: 1px solid rgba(0,255,234,0.5);
+    padding: 10px 25px;
+    border-radius: 10px;
+    transition: 0.3s;
+}
+.btn-glass:hover {
+    background: rgba(0,255,234,0.2);
+    color: #000;
+}
+
+/* --- Responsive --- */
+@media (max-width: 768px) {
+    .container-glass { padding: 20px; }
+    input.form-control { font-size: 14px; }
+}
+</style>
+
+<!-- Animated gradient blobs -->
+<div class="blob blob1"></div>
+<div class="blob blob2"></div>
+
+<div class="container" style="padding-top:50px; position:relative; z-index:2;">
+    <div class="d-flex justify-content-center">
+        <div class="container-glass col-md-6 p-4">
+            <h3 style="color:#000000; text-align:center;">User Profile</h3>
+            <hr style="border-color: rgba(0,255,234,0.5);">
+
+            <form method="POST" action="/Profile/" enctype="multipart/form-data">
+                {% csrf_token %}
+                {% for i in details %}
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Name</label>
+                        <input type="text" class="form-control" name="name" value="{{i.Name}}" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Age</label>
+                        <input type="number" class="form-control" name="age" value="{{i.Age}}" required>
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label" for="phone">Phone number:</label>
+                        <input class="form-control" type="tel" id="phone" name="phone" value="{{i.Phone}}" pattern="9\d{9}" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Email</label>
+                        <input type="email" class="form-control" name="email" value="{{i.Email}}" required>
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-12">
+                        <label class="form-label">Address</label>
+                        <input type="text" class="form-control" name="address" value="{{i.Address}}" required>
+                    </div>
+                </div>
+                {% endfor %}
+
+                <div class="row mt-4">
+                    <div class="col text-center">
+                        <input type="submit" class="btn-glass" value="Update Profile">
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

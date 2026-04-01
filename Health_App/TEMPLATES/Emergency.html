@@ -1,0 +1,164 @@
+{% extends 'Base.html' %}
+{% block content %}
+{% if messages %}
+    {% for message in messages %}
+        {% if message.tags %}<script>alert("{{ message }}")</script>{% endif %}
+    {% endfor %}
+{% endif %}
+
+<style>
+.emergency-container { max-width: 700px; margin: 30px auto; position: relative; z-index: 1; }
+
+.emergency-card {
+    background: rgba(255,255,255,0.15);
+    backdrop-filter: blur(25px);
+    border-radius: 20px;
+    padding: 35px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.12);
+    border: 1px solid rgba(255,255,255,0.3);
+}
+
+.emergency-card h2 {
+    font-weight: 700;
+    color: #dc2626;
+}
+
+.btn-emergency {
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+    border: none;
+    color: white;
+    padding: 14px 40px;
+    border-radius: 15px;
+    font-size: 16px;
+    font-weight: 600;
+    width: 100%;
+    transition: all 0.3s;
+}
+
+.btn-emergency:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(239,68,68,0.4);
+    color: white;
+}
+
+.emergency-alert-box {
+    background: linear-gradient(135deg, #fef2f2, #fee2e2);
+    border: 2px solid #ef4444;
+    border-radius: 20px;
+    padding: 30px;
+    margin-top: 25px;
+    animation: pulse 2s infinite;
+    text-align: center;
+}
+
+@keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(239,68,68,0.4); }
+    50% { box-shadow: 0 0 30px 10px rgba(239,68,68,0.15); }
+}
+
+.safe-box {
+    background: linear-gradient(135deg, #f0fdf4, #dcfce7);
+    border: 2px solid #22c55e;
+    border-radius: 20px;
+    padding: 30px;
+    margin-top: 25px;
+    text-align: center;
+}
+
+.contact-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.contact-card {
+    background: rgba(255,255,255,0.3);
+    border-radius: 12px;
+    padding: 15px;
+    text-align: center;
+    border: 1px solid rgba(239,68,68,0.2);
+}
+
+.contact-card .number {
+    font-size: 24px;
+    font-weight: 700;
+    color: #dc2626;
+}
+
+.contact-card .label {
+    font-size: 13px;
+    color: #6b7280;
+}
+</style>
+
+<div class="emergency-container">
+    <div class="emergency-card">
+        <h2><i class="fas fa-exclamation-triangle me-2"></i>Emergency Detection</h2>
+        <p class="text-muted mb-4">Enter your symptoms to check if immediate medical attention is needed</p>
+
+        <form method="POST" action="/Emergency/">
+            {% csrf_token %}
+            <textarea name="symptoms" class="form-control" rows="4"
+                style="border-radius:15px; border:2px solid rgba(239,68,68,0.2); background:rgba(255,255,255,0.3);"
+                placeholder="Describe your symptoms..." required>{% if symptoms %}{{ symptoms }}{% endif %}</textarea>
+            <button type="submit" class="btn btn-emergency mt-3">
+                <i class="fas fa-bolt me-2"></i>Check Emergency Status
+            </button>
+        </form>
+
+        <!-- Emergency Contacts Always Visible -->
+        <h5 class="mt-4" style="color:#1f3a5d;"><i class="fas fa-phone-alt me-2"></i>Emergency Contacts</h5>
+        <div class="contact-grid">
+            <div class="contact-card">
+                <div class="number">108</div>
+                <div class="label">Ambulance</div>
+            </div>
+            <div class="contact-card">
+                <div class="number">112</div>
+                <div class="label">Emergency</div>
+            </div>
+            <div class="contact-card">
+                <div class="number">100</div>
+                <div class="label">Police</div>
+            </div>
+            <div class="contact-card">
+                <div class="number">1091</div>
+                <div class="label">Women Helpline</div>
+            </div>
+        </div>
+    </div>
+
+    {% if show_result %}
+        {% if emergency.is_emergency %}
+        <div class="emergency-alert-box">
+            <h2 style="color:#dc2626;">⚠ EMERGENCY DETECTED</h2>
+            <p style="font-size:18px; color:#991b1b; font-weight:500;">
+                Critical symptoms found: <strong>{{ emergency.detected_keywords|join:", " }}</strong>
+            </p>
+            <p style="color:#991b1b; font-size:16px;">Please visit the nearest hospital <strong>IMMEDIATELY</strong></p>
+            <div class="d-flex gap-3 justify-content-center mt-3">
+                <a href="/U_NearbyHospitals/" class="btn btn-danger btn-lg rounded-pill">
+                    <i class="fas fa-hospital me-2"></i>Find Nearby Hospitals
+                </a>
+                <a href="tel:108" class="btn btn-outline-danger btn-lg rounded-pill">
+                    <i class="fas fa-phone me-2"></i>Call 108
+                </a>
+            </div>
+        </div>
+        {% else %}
+        <div class="safe-box">
+            <h3 style="color:#15803d;"><i class="fas fa-check-circle me-2"></i>No Emergency Detected</h3>
+            <p style="color:#166534;">Your symptoms don't indicate an immediate emergency, but please consult a doctor if symptoms persist.</p>
+            {% if prediction.disease != 'Unknown' %}
+            <p style="color:#1f3a5d;">Possible condition: <strong>{{ prediction.disease }}</strong></p>
+            {% endif %}
+            <a href="/Symptom_Checker/" class="btn btn-success rounded-pill mt-2">
+                <i class="fas fa-stethoscope me-2"></i>Run Full Symptom Check
+            </a>
+        </div>
+        {% endif %}
+    {% endif %}
+</div>
+
+{% endblock %}

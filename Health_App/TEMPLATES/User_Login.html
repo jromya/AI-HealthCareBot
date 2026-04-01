@@ -1,0 +1,106 @@
+{% extends 'Base.html' %}
+{% block content %}
+{% if messages %}
+    {% for message in messages %}
+        {% if message.tags %}<script>alert("{{ message }}")</script>{% endif %}
+    {% endfor %}
+{% endif %}
+{% load static %}
+
+<style>
+/* --- Gradient background blobs --- */
+.blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(150px);
+    opacity: 0.3;
+    animation: float 25s ease-in-out infinite;
+    z-index: 0;
+}
+.blob1 { width: 500px; height: 500px; background: linear-gradient(135deg, #3b82f6, #06b6d4); top: -10%; left: -10%; }
+.blob2 { width: 600px; height: 600px; background: linear-gradient(135deg, #00c6ff, #00ffc6); bottom: -10%; right: -10%; animation-delay: 8s; }
+
+@keyframes float {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-40px) scale(1.1); }
+}
+
+/* --- Glass container --- */
+.container-glass {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(20px);
+    border-radius: 20px;
+    padding: 30px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+    z-index: 1;
+    width: 400px;
+    margin: auto;
+    margin-top: 80px;
+}
+
+/* --- Glass buttons --- */
+.btn-glass {
+    background: rgba(255,255,255,0.2);
+    backdrop-filter: blur(10px);
+    color: #00ffe7;
+    border: 1px solid rgba(255,255,255,0.3);
+    transition: 0.3s ease;
+    width: 100%;
+}
+.btn-glass:hover {
+    background: rgba(0,255,234,0.4);
+    color: #000;
+}
+
+/* --- Input fields --- */
+.form-control {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.3);
+    color: #000000;
+}
+.form-control::placeholder {
+    color: rgba(192, 192, 192, 0.542);
+}
+
+/* --- Link styling --- */
+#hov {
+    color: #00ffe7;
+    transition: 0.3s ease;
+}
+#hov:hover {
+    color: #fff;
+}
+
+/* --- Responsive --- */
+@media (max-width: 768px) {
+    .container-glass { width: 90%; padding: 20px; margin-top: 50px; }
+}
+</style>
+
+<!-- Animated gradient blobs -->
+<div class="blob blob1"></div>
+<div class="blob blob2"></div>
+
+<div class="container-glass shadow-lg p-3">
+    <h3 style="color:#000000; text-align:center;">User Login</h3>
+    <hr style="border-color: rgba(0,255,234,0.3);">
+    <form method="POST" action="/User_Login/" enctype="multipart/form-data" style="padding-top:10px;">
+        {% csrf_token %}
+        <div class="mb-3">
+            <label for="username" class="form-label">Username</label>
+            <input type="text" class="form-control" id="username" name="aname" placeholder="Enter Username" required>
+        </div>
+        <div class="mb-3">
+            <label for="password" class="form-label">Password</label>
+            <input type="password" class="form-control" id="password" name="apass" placeholder="Enter Password" required>
+        </div>
+        <div class="mb-3">
+            <input class="btn btn-glass" type="submit" name="submit" value="Login">
+        </div>
+        <div class="text-center">
+            <a id="hov" href="/User_Registeration/">New User Registration</a>
+        </div>
+    </form>
+</div>
+
+{% endblock %}

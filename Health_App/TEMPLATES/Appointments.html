@@ -1,0 +1,93 @@
+{% extends 'Base.html' %}
+{% block content %}
+{% if messages %}
+    {% for message in messages %}
+        {% if message.tags %}<script>alert("{{ message }}")</script>{% endif %}
+    {% endfor %}
+{% endif %}
+
+<style>
+.page-container { max-width: 900px; margin: 30px auto; position: relative; z-index: 1; }
+
+.page-card {
+    background: rgba(255,255,255,0.15);
+    backdrop-filter: blur(25px);
+    border-radius: 20px;
+    padding: 35px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.12);
+    border: 1px solid rgba(255,255,255,0.3);
+}
+
+.page-card h2 {
+    font-weight: 700;
+    background: linear-gradient(135deg, #3b82f6, #06b6d4);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.doctor-card {
+    background: rgba(255,255,255,0.2);
+    border-radius: 15px;
+    padding: 20px;
+    margin-bottom: 15px;
+    border: 1px solid rgba(255,255,255,0.3);
+    transition: all 0.3s;
+}
+
+.doctor-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 30px rgba(0,0,0,0.1);
+}
+
+.doctor-avatar {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #3b82f6, #06b6d4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 24px;
+    flex-shrink: 0;
+}
+
+.doctor-info h5 { color: #1f3a5d; margin-bottom: 3px; }
+.doctor-info .spec { color: #3b82f6; font-size: 14px; font-weight: 500; }
+.doctor-meta { font-size: 13px; color: #6b7280; }
+</style>
+
+<div class="page-container">
+    <div class="page-card">
+        <h2><i class="fas fa-user-md me-2"></i>Our Doctors</h2>
+        <p class="text-muted mb-4">Choose a doctor and book your appointment</p>
+
+        {% if doctors %}
+            {% for doc in doctors %}
+            <div class="doctor-card d-flex gap-3 align-items-center">
+                <div class="doctor-avatar"><i class="fas fa-user-md"></i></div>
+                <div class="doctor-info flex-grow-1">
+                    <h5>Dr. {{ doc.Name }}</h5>
+                    <div class="spec">{{ doc.Specialization }}</div>
+                    <div class="doctor-meta mt-1">
+                        <span><i class="fas fa-hospital me-1"></i>{{ doc.Hospital }}</span> •
+                        <span><i class="fas fa-calendar me-1"></i>{{ doc.AvailableDays }}</span> •
+                        <span><i class="fas fa-clock me-1"></i>{{ doc.AvailableTime }}</span> •
+                        <span><i class="fas fa-rupee-sign me-1"></i>{{ doc.Fee }}</span>
+                    </div>
+                </div>
+                <a href="/Book_Appointment/" class="btn btn-primary btn-sm rounded-pill">
+                    <i class="fas fa-calendar-plus me-1"></i>Book
+                </a>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-user-md fa-3x mb-3" style="color:#9ca3af;"></i>
+                <p class="text-muted">No doctors registered yet. Please contact admin.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}
